@@ -44,7 +44,9 @@
 
       reset_on_time_jump: false
       predict_to_current_time: false
-      print_diagnostics: false
+      # robot_localization ticks the odometry/filtered frequency diagnostic only with it, so without
+      # it that diagnostic always reports no events.
+      print_diagnostics: true
 
       # Selected values experimentally so as to ensure relatively fast convergence (values should be about 10x higher than the sensor variance values)
       dynamic_process_noise_covariance: true
