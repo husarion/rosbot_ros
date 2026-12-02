@@ -14,7 +14,7 @@ repositories:
   husarion_controllers:
     type: git
     url: https://github.com/husarion/husarion_controllers
-    version: 724f4273b637a938ffb3171ebc0e5c96d020f98d
+    version: 5e3b8974437572f3e60d75fff2e72acabc4e86b6
   rosbot-firmware:
     type: git
     url: https://github.com/husarion/rosbot-firmware.git
@@ -22,7 +22,7 @@ repositories:
   tf_namespace_bridge:
     type: git
     url: https://github.com/husarion/tf_namespace_bridge
-    version: 48ea8cd5184630d79ab54060e3a959881d58182c
+    version: 24fb9d1631152240cd323f8a483db188500078dc
   # Downloaded from apt packages, keep last known working versions here for reference
   # dynamixel_hardware_interface:
   #   type: git
