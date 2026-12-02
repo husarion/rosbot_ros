@@ -165,10 +165,12 @@ def test_rosbot_basic_vs_pro_sensors():
     assert "rplidar/c1.glb" in basic_urdf, "basic configuration must use RPLIDAR C1"
     assert "rplidar/s2.glb" not in basic_urdf, "basic configuration must not use RPLIDAR S2"
     assert "OAK-D-LITE" in basic_urdf, "basic configuration must use OAK-D Lite"
+    assert "luxonis_oak_d_pro" not in basic_urdf, "basic configuration must not use OAK-D Pro"
 
     assert "rplidar/s2.glb" in pro_urdf, "pro configuration must use RPLIDAR S2"
     assert "rplidar/c1.glb" not in pro_urdf, "pro configuration must not use RPLIDAR C1"
-    assert "OAK-D-PRO" in pro_urdf, "pro configuration must use OAK-D Pro"
+    assert "luxonis_oak_d_pro.glb" in pro_urdf, "pro configuration must use OAK-D Pro"
+    assert "OAK-D-LITE" not in pro_urdf, "pro configuration must not use OAK-D Lite"
 
 
 def test_camera_mount_is_custom_component_with_angle_override():
