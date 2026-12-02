@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
   push:
 
+# A new push to a feature branch supersedes the run still testing its previous commit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && !contains(fromJSON('["jazzy", "humble", "noetic"]'),
+    github.ref_name) }}
+
 jobs:
 
   pre-commit:
