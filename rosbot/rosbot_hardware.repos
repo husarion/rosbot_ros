@@ -6,7 +6,7 @@ repositories:
   husarion_components_description:
     type: git
     url: https://github.com/husarion/husarion_components_description.git
-    version: 91c4614ff9cfbd068517bf953095e08406505164
+    version: bfe264cbf469b6d190bd084d7a48f9ceb1e6f6d9
   # Pin needs the twist_mux_controller `drive_controller` parameter: an older
   # revision leaves the mux unable to claim the drive controller's reference
   # interfaces and controller activation fails. Move it back only together with

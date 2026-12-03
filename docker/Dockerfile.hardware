@@ -21,7 +21,7 @@ RUN apt update && apt upgrade -y && \
     # Install dependencies
     rosdep init && \
     rosdep update --rosdistro $ROS_DISTRO && \
-    rosdep install --from-paths src -y -i && \
+    rosdep install --from-paths $(colcon list --packages-up-to rosbot_bringup --paths-only) -y -i && \
     # Build
     source /opt/ros/$ROS_DISTRO/setup.bash && \
     colcon build --symlink-install --packages-up-to rosbot_bringup --cmake-args -DCMAKE_BUILD_TYPE=Release && \

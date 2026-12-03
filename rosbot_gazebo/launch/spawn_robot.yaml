@@ -168,7 +168,7 @@ launch:
             -Y $(var yaw)
 
       - include:
-          file: $(find-pkg-share husarion_components_description)/launch/gz_components.launch.py
+          file: $(find-pkg-share husarion_components_gazebo)/launch/gz_components.launch.py
           let:
             - name: components_config_path
               value: $(var rosbot_description_config)/$(var robot_model)/$(var configuration).yaml

@@ -39,8 +39,7 @@ vcs import src < src/rosbot_ros/rosbot/rosbot_hardware.repos
 vcs import src < src/rosbot_ros/rosbot/rosbot_simulation.repos
 
 # Optional: speed up build by removing unnecessary packages
-# For hardware build only, remove simulation package:
-# rm -rf src/rosbot_ros/rosbot_gazebo
+# For hardware build only, see the tip below.
 # For simulation build only, remove hardware package:
 # rm -rf src/rosbot_ros/rosbot_bringup
 
@@ -51,6 +50,14 @@ rosdep install -i --from-path src --rosdistro $ROS_DISTRO -y
 
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 ```
+
+> [!TIP]
+> For a hardware-only build (no Gazebo), import only `rosbot_hardware.repos` and limit `rosdep` and `colcon` to the packages the robot needs. `src` still contains `husarion_components_gazebo`, so `rosdep install --from-path src` would pull in Gazebo:
+>
+> ```bash
+> rosdep install -i --from-paths $(colcon list --packages-up-to rosbot_bringup --paths-only) --rosdistro $ROS_DISTRO -y
+> colcon build --symlink-install --packages-up-to rosbot_bringup --cmake-args -DCMAKE_BUILD_TYPE=Release
+> ```
 
 #### Run the Robot
 
