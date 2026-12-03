@@ -90,7 +90,7 @@ How the repo is wired: packages, roles, integration points. Public topics → [R
 ### `rosbot_gazebo` — simulation
 
 - [simulation.yaml](rosbot_gazebo/launch/simulation.yaml) → `gz_sim` (via `husarion_gz_worlds`) + `parameter_bridge` (`/clock`) + delegates to [spawn_robot.yaml](rosbot_gazebo/launch/spawn_robot.yaml).
-- `spawn_robot.yaml`: sed-resolves [rosbot_bridge.yaml](rosbot_gazebo/config/rosbot_bridge.yaml) → `push_ros_namespace` group + `use_sim_time:=True` → `tf_namespace_bridge` (if ns≠'') → `cmd_vel` bridge + `ros_gz_sim/create` → `husarion_components_description/gz_components.launch.py` (sensor bridges) → `rosbot_controller/controller.yaml use_sim:=True` (no CM — Gazebo plugin) → `rosbot_joy` / `rosbot_localization` / optional RViz.
+- `spawn_robot.yaml`: sed-resolves [rosbot_bridge.yaml](rosbot_gazebo/config/rosbot_bridge.yaml) → `push_ros_namespace` group + `use_sim_time:=True` → `tf_namespace_bridge` (if ns≠'') → `cmd_vel` bridge + `ros_gz_sim/create` → `husarion_components_gazebo/gz_components.launch.py` (sensor bridges) → `rosbot_controller/controller.yaml use_sim:=True` (no CM — Gazebo plugin) → `rosbot_joy` / `rosbot_localization` / optional RViz.
 - Tests: [test_launch_offline.py](rosbot_gazebo/test/test_launch_offline.py) — offline launch/schema checks. Real-Gazebo tests were removed; this runs in CI.
 
 ### `rosbot_hardware_interfaces` — ros2_control plugins (C++)

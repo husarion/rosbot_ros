@@ -18,6 +18,7 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <exec_depend>gz_ros2_control</exec_depend>
+  <exec_depend>husarion_components_gazebo</exec_depend>
   <exec_depend>husarion_gz_worlds</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
