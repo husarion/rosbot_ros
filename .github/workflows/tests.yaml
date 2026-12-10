@@ -10,7 +10,7 @@ jobs:
     name: Run tests ${{ matrix.build_type }} build type
     runs-on: ubuntu-latest
     container:
-      image: rostooling/setup-ros-docker:ubuntu-noble-latest
+      image: rostooling/setup-ros-docker:ubuntu-resolute-latest
     env:
       PIP_BREAK_SYSTEM_PACKAGES: true
 
@@ -24,7 +24,7 @@ jobs:
           vcs-repo-file-url: |
             rosbot/rosbot_hardware.repos
             rosbot/rosbot_simulation.repos
-          target-ros2-distro: jazzy
+          target-ros2-distro: lyrical
           # rosbot_bringup/test/test_bringup.py drives the launch with
           # hardware_bridge:=False and publishes fake HW topics itself, so it runs
           # here. Real-Gazebo tests were removed from rosbot_gazebo — only

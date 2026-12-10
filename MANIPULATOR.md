@@ -56,7 +56,7 @@ in simulation alike.
 Once the arm is activated, the manipulator should engage the torque on the joints, locking them in place. You can now control OpenMANIPULATOR-X using a gamepad or RViz.
 
 > [!NOTE]
-> The instructions presented are for the Jazzy version. You can check the difference in versions by changing the branch in the [rosbot_ros/MANIPULATOR.MD](https://github.com/husarion/rosbot_ros/blob/jazzy/MANIPULATOR.md) repository.
+> The instructions presented are for the Lyrical version. You can check the difference in versions by changing the branch in the [rosbot_ros/MANIPULATOR.MD](https://github.com/husarion/rosbot_ros/blob/jazzy/MANIPULATOR.md) repository.
 
 ### Gamepad
 
@@ -166,7 +166,7 @@ ros2 run rosbot_controller arm_control active # if you are using local build
 For more advanced purpose you may want to change default **manipulator position** or edit dynamixel **servo setting**. To do this it will be necessary to build [`rosbot_ros`](https://github.com/husarion/rosbot_ros/) and for:
 
 1. Manipulator position
-   - change position of the manipulator in the [`rosbot_xl.urdf.xacro`](https://github.com/husarion/rosbot_ros/blob/jazzy/rosbot_description/urdf/rosbot_xl.urdf.xacro)
+   - change position of the manipulator in the [`rosbot_xl.urdf.xacro`](https://github.com/husarion/rosbot_ros/blob/lyrical/rosbot_description/urdf/rosbot_xl.urdf.xacro)
    - regenerate collision matrix using [MoveIt Setup Assistant](https://moveit.picknik.ai/main/doc/examples/setup_assistant/setup_assistant_tutorial.html)
 
 2. Servo setting

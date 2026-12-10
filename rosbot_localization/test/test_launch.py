@@ -44,5 +44,6 @@ def test_starts_robot_localization_ekf_node(launch_doc):
     nodes = [item["node"] for item in launch_doc["launch"] if "node" in item]
     assert len(nodes) == 1, f"Expected exactly one node, got {len(nodes)}"
     node = nodes[0]
-    assert node["pkg"] == "robot_localization"
+    # Lyrical: robot_localization's EKF wrapped to activate itself in-process.
+    assert node["pkg"] == "rosbot_localization"
     assert node["exec"] == "ekf_node"

@@ -6,7 +6,7 @@ x-common-config:
 
 services:
   rosbot:
-    image: husarion/rosbot:jazzy
+    image: husarion/rosbot:lyrical
     <<: *common-config
     devices:
       - /dev/input # Joystick

@@ -51,7 +51,7 @@ _setup-ws:
 # Build a package and everything it depends on (default: rosbot meta = whole repo).
 build pkg='rosbot': _setup-ws
     set -eo pipefail; \
-    source /opt/ros/jazzy/setup.bash; \
+    source /opt/ros/lyrical/setup.bash; \
     cd {{ws}}; \
     colcon build --symlink-install --packages-up-to {{pkg}} \
         --cmake-args -DCMAKE_BUILD_TYPE=Release
@@ -59,7 +59,7 @@ build pkg='rosbot': _setup-ws
 # Run colcon test on one package.
 test pkg='rosbot': _setup-ws
     set -eo pipefail; \
-    source /opt/ros/jazzy/setup.bash; \
+    source /opt/ros/lyrical/setup.bash; \
     cd {{ws}}; \
     [ -f install/setup.bash ] && source install/setup.bash || true; \
     colcon test --packages-select {{pkg}}; \
@@ -75,7 +75,7 @@ precommit:
 # `just hw config=manipulation`   → rosbot_xl with manipulator
 hw model='rosbot_xl' config='basic': (build "rosbot_bringup")
     set -eo pipefail; \
-    source /opt/ros/jazzy/setup.bash; \
+    source /opt/ros/lyrical/setup.bash; \
     source {{ws}}/install/setup.bash; \
     LAUNCH_FILE=$([ "{{model}}" = "rosbot" ] && echo "rosbot.yaml" || echo "rosbot_xl.yaml"); \
     exec ros2 launch rosbot_bringup "$LAUNCH_FILE" configuration:={{config}}
@@ -85,7 +85,7 @@ hw model='rosbot_xl' config='basic': (build "rosbot_bringup")
 # `just sim model=rosbot`         → rosbot 2/3
 sim model='rosbot_xl': (build "rosbot_gazebo")
     set -eo pipefail; \
-    source /opt/ros/jazzy/setup.bash; \
+    source /opt/ros/lyrical/setup.bash; \
     source {{ws}}/install/setup.bash; \
     if [ -e /usr/share/glvnd/egl_vendor.d/10_nvidia.json ] && command -v nvidia-smi >/dev/null 2>&1; then \
       export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json; \

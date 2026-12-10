@@ -7,7 +7,7 @@ x-common-config:
 
 services:
   rosbot:
-    image: husarion/rosbot-gazebo:jazzy
+    image: husarion/rosbot-gazebo:lyrical
     <<: [ *common-config]
     runtime: nvidia # Remove if do not have NVIDIA GPU
     devices:
