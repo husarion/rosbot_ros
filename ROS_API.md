@@ -66,8 +66,8 @@ falls back to its own animations.
 | STANDBY | `standby` | Nobody drives: source `not_published` (no input within 0.2 s). | Dim white front, dim red rear. A bright pulse runs from the front and rear centres to the sides in 2 s, then rests for 1 s. | driver |
 | MANUAL_ACTION | `manual_action` | A human drives: source `manual` (gamepad, keyboard teleop, Cockpit), or `unknown` (plain `cmd_vel`, which is reported only while it is moving the robot). | Dim white front, dim red rear with bright white / red stripes flowing outward from the centres, about 6 LEDs per second, without a pause. | driver |
 | AUTONOMOUS_ACTION | `autonomous_action` | nav2 drives: source `autonomous`. | As MANUAL_ACTION, but the stripes are cyan. | driver |
-| Firmware idle | none | Firmware idle — no frame from the driver for 1 s and the robot stands still: existing idle animation (expands from the centre, fading colours). | | firmware |
-| Firmware MOVING | none | Firmware MOVING — no frame from the driver for 1 s while the wheels are commanded or moving: amber animation (details TBD). | | firmware |
+| Firmware idle | – | No frame from the driver for 1 s and the robot stands still. | Expands from the centre outward, fading between colours. | firmware |
+| Firmware MOVING | – | No frame from the driver for 1 s while a wheel is commanded or turns faster than 0.5 rad/s (held for 1 s after the wheels stop). Firmware newer than v2.5.0. | Whole strip blinks amber (255, 80, 0) at 2 Hz, full brightness. | firmware |
 
 The driver stops publishing when `current_animation` is `none`, when
 `led_strip/enable` is called with `false`, with the `led_strip:=False` launch
@@ -165,7 +165,7 @@ There are also additional topics related with the ROSbot firmware. For more info
 | 🤖  | 🖥️  | SERVICE                | DESCRIPTION                                                                                                                                                                |
 | --- | --- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ✅  | ❌  | **`husarion_asset_server/get_asset`** | Resolves a `package://PKG/REL` URI to bytes (ranged fetch) for the description packages `husarion_asset_server` owns. <br /> *[husarion_asset_msgs/srv/GetAsset]* |
-| ✅  | ❌  | **`led_strip/enable`** | ROSbot XL only. Enables (`data: true`) or disables (`data: false`) the LED strip animation. While disabled the `animation_publisher` node neither computes nor publishes the `led_strip` image, and the firmware idle animation shows instead. The `current_animation` parameter is remembered across the gate, so enabling resumes whatever was selected. <br /> *[std_srvs/SetBool]* |
+| ✅  | ❌  | **`led_strip/enable`** | ROSbot XL only. Enables (`data: true`) or disables (`data: false`) the LED strip animation. While disabled the `animation_publisher` node neither computes nor publishes the `led_strip` image, and the firmware animation shows instead (idle, or amber MOVING while the wheels move). The `current_animation` parameter is remembered across the gate, so enabling resumes whatever was selected. <br /> *[std_srvs/SetBool]* |
 
 ## Packages
 
