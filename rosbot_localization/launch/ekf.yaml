@@ -12,8 +12,10 @@ launch:
       value: $(eval "('$(var config_dir)/rosbot_localization' if '$(var config_dir)' else '$(find-pkg-share
         rosbot_localization)') + '/config/config.yaml'")
 
+  # rosbot_localization's ekf_node: robot_localization's EKF, configured and
+  # activated in-process (see src/ekf_node.cpp for why).
   - node:
-      pkg: robot_localization
+      pkg: rosbot_localization
       exec: ekf_node
       name: ekf_node
       param:

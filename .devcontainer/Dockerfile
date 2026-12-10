@@ -1,4 +1,4 @@
-FROM husarnet/ros:jazzy-ros-base
+FROM husarion/ros:lyrical-ros-base
 
 ARG USERNAME=husarion
 ARG UID=1001

@@ -16,9 +16,12 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
+  <depend>lifecycle_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>robot_localization</depend>
+
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
-  <exec_depend>robot_localization</exec_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

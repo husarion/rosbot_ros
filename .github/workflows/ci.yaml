@@ -7,8 +7,8 @@ on:
 # A new push to a feature branch supersedes the run still testing its previous commit.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type == 'branch' && !contains(fromJSON('["jazzy", "humble", "noetic"]'),
-    github.ref_name) }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' && !contains(fromJSON('["lyrical", "jazzy"]'), github.ref_name)
+    }}
 
 jobs:
 
@@ -16,7 +16,7 @@ jobs:
     name: Pre-commit
     uses: ros-controls/ros2_control_ci/.github/workflows/reusable-pre-commit.yml@master
     with:
-      ros_distro: jazzy
+      ros_distro: lyrical
 
   ros_test:
     name: ROS Test
@@ -25,7 +25,7 @@ jobs:
   build_docker:
     name: Build Docker
     needs: ros_test
-    if: github.ref == 'refs/heads/jazzy'
+    if: github.ref == 'refs/heads/lyrical'
     uses: ./.github/workflows/build-docker.yaml
     secrets: inherit
     with:

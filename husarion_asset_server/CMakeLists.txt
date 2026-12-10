@@ -6,7 +6,7 @@ find_package(ament_cmake REQUIRED)
 # Sole pin for the fetched binary — independent of package.xml <version>, which
 # tracks rosbot_ros releases and is rewritten repo-wide by the release tooling.
 # Releases: https://github.com/husarion/husarion_asset_server/releases
-set(ASSET_SERVER_VERSION "0.4.0")
+set(ASSET_SERVER_VERSION "0.5.0")
 
 execute_process(
   COMMAND dpkg --print-architecture
@@ -16,8 +16,16 @@ execute_process(
 set(_asset_server_base
     "https://github.com/husarion/husarion_asset_server/releases/download/v${ASSET_SERVER_VERSION}"
 )
+# r2r links rcl, whose ABI differs between distros (Lyrical dropped
+# rcl_timer_init), so each distro has its own binary. Releases before 0.5.0
+# carry Jazzy builds only.
+if(NOT DEFINED ENV{ROS_DISTRO})
+  message(FATAL_ERROR "ROS_DISTRO is not set; source a ROS 2 setup file first")
+endif()
+set(ASSET_SERVER_DISTRO "$ENV{ROS_DISTRO}")
 set(_asset_server_file
-    "asset_server-${ASSET_SERVER_VERSION}-linux-${ASSET_SERVER_ARCH}")
+    "asset_server-${ASSET_SERVER_VERSION}-${ASSET_SERVER_DISTRO}-linux-${ASSET_SERVER_ARCH}"
+)
 set(_asset_server_bin "${CMAKE_CURRENT_BINARY_DIR}/asset_server")
 
 # GitHub's release-asset CDN intermittently 503s (seen in rosbot-snap CI).

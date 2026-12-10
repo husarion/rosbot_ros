@@ -23,6 +23,7 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include <tuple>
 
 #include "hardware_interface/types/hardware_component_params.hpp"
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
@@ -142,6 +143,10 @@ CallbackReturn InitAndActivate(ComponentT &component, const HardwareInfo &info,
   if (component.init(params) != CallbackReturn::SUCCESS) {
     return CallbackReturn::FAILURE;
   }
+  // The resource manager exports interfaces right after init; the component
+  // resolves its handles to them in on_activate.
+  std::ignore = component.on_export_state_interfaces();
+  std::ignore = component.on_export_command_interfaces();
   const rclcpp_lifecycle::State inactive(
       lifecycle_msgs::msg::State::PRIMARY_STATE_INACTIVE, "inactive");
   return component.on_activate(inactive);

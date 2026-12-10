@@ -93,16 +93,16 @@ Priorities and the 0.2 s timeout live in
 ### Available Topics
 
 [control_msgs/DynamicJointState]: https://github.com/ros-controls/control_msgs/blob/master/control_msgs/msg/DynamicJointState.msg
-[diagnostic_msgs/DiagnosticArray]: https://docs.ros.org/en/jazzy/p/diagnostic_msgs/msg/DiagnosticArray.html
-[geometry_msgs/PoseWithCovarianceStamped]: https://docs.ros.org/en/jazzy/p/geometry_msgs/msg/PoseWithCovarianceStamped.html
-[geometry_msgs/TwistStamped]: https://docs.ros.org/en/jazzy/p/geometry_msgs/msg/TwistStamped.html
-[nav_msgs/Odometry]: https://docs.ros.org/en/jazzy/p/nav_msgs/msg/Odometry.html
-[sensor_msgs/Imu]: https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/Imu.html
-[sensor_msgs/JointState]: https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/JointState.html
-[sensor_msgs/Joy]: https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/Joy.html
-[sensor_msgs/LaserScan]: https://docs.ros.org/en/jazzy/p/sensor_msgs/msg/LaserScan.html
-[std_msgs/String]: https://docs.ros.org/en/jazzy/p/std_msgs/msg/String.html
-[tf2_msgs/TFMessage]: https://docs.ros.org/en/jazzy/p/tf2_msgs/msg/TFMessage.html
+[diagnostic_msgs/DiagnosticArray]: https://docs.ros.org/en/lyrical/p/diagnostic_msgs/msg/DiagnosticArray.html
+[geometry_msgs/PoseWithCovarianceStamped]: https://docs.ros.org/en/lyrical/p/geometry_msgs/msg/PoseWithCovarianceStamped.html
+[geometry_msgs/TwistStamped]: https://docs.ros.org/en/lyrical/p/geometry_msgs/msg/TwistStamped.html
+[nav_msgs/Odometry]: https://docs.ros.org/en/lyrical/p/nav_msgs/msg/Odometry.html
+[sensor_msgs/Imu]: https://docs.ros.org/en/lyrical/p/sensor_msgs/msg/Imu.html
+[sensor_msgs/JointState]: https://docs.ros.org/en/lyrical/p/sensor_msgs/msg/JointState.html
+[sensor_msgs/Joy]: https://docs.ros.org/en/lyrical/p/sensor_msgs/msg/Joy.html
+[sensor_msgs/LaserScan]: https://docs.ros.org/en/lyrical/p/sensor_msgs/msg/LaserScan.html
+[std_msgs/String]: https://docs.ros.org/en/lyrical/p/std_msgs/msg/String.html
+[tf2_msgs/TFMessage]: https://docs.ros.org/en/lyrical/p/tf2_msgs/msg/TFMessage.html
 
 | 🤖  | 🖥️  | TOPIC                                          | DESCRIPTION                                                                                                                   |
 | --- | --- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -127,7 +127,7 @@ There are also additional topics related with the ROSbot firmware. For more info
 
 ### Available Services
 
-[std_srvs/SetBool]: https://docs.ros.org/en/jazzy/p/std_srvs/srv/SetBool.html
+[std_srvs/SetBool]: https://docs.ros.org/en/lyrical/p/std_srvs/srv/SetBool.html
 [husarion_asset_msgs/srv/GetAsset]: https://github.com/husarion/husarion_asset_msgs
 
 | 🤖  | 🖥️  | SERVICE                | DESCRIPTION                                                                                                                                                                |

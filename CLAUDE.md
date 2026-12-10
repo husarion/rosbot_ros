@@ -8,9 +8,9 @@ How to work here. Architecture and inter-package contracts → [ARCHITECTURE.md]
 
 ## 1. Context
 
-- ROS 2 **jazzy** (Ubuntu 24.04) packages for Husarion **ROSbot 2/3** and **ROSbot XL** (optional OpenMANIPULATOR-X arm).
+- ROS 2 **lyrical** (Ubuntu 26.04) packages for Husarion **ROSbot 2/3** and **ROSbot XL** (optional OpenMANIPULATOR-X arm).
 - Workspace: `~/Husarion/Workspaces/rosbot_ws/`, repo as `src/rosbot_ros`.
-- Main / PR target branch: **`jazzy`** (not `main`).
+- Main / PR target branch: **`lyrical`** (not `main`). `jazzy` is the maintenance branch: fixes reach it through `backport.yaml`.
 - Targets: real robot (MAVLink via `rosbot_mavlink_bridge`) **or** Gazebo Harmonic sim — shared URDF + ros2_control.
 - Packages: `rosbot` (meta), `rosbot_bringup`, `rosbot_controller`, `rosbot_description`, `rosbot_gazebo`, `rosbot_hardware_interfaces`, `rosbot_joy`, `rosbot_localization`, `rosbot_moveit`, `rosbot_utils`.
 
@@ -48,7 +48,7 @@ pip install pre-commit && (cd src/rosbot_ros && pre-commit install)
 ### 3.2 Daily loop (at workspace root)
 
 ```bash
-source /opt/ros/jazzy/setup.bash
+source /opt/ros/lyrical/setup.bash
 [ -f install/setup.bash ] && source install/setup.bash
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release --packages-select <pkg>
 # or --packages-up-to <pkg> after URDF/dep changes
@@ -64,7 +64,7 @@ source install/setup.bash
 
 ### 3.4 Commits + PRs
 
-- **No direct commits to `jazzy`.** Feature branch + PR.
+- **No direct commits to `lyrical` or `jazzy`.** Feature branch + PR.
 - PR template has a `## Changelog description` section — fill it.
 - Backports via `backport.yaml` after labeling.
 
@@ -82,8 +82,8 @@ ros2 launch rosbot_gazebo simulation.yaml robot_model:=rosbot_xl
 ## 4. CI / Docker / Devcontainer
 
 - **Devcontainer:** `.devcontainer/compose.yaml` mounts repo at `/home/husarion/ros2_ws/src/rosbot_ros`. `runtime: nvidia` (needs NVIDIA Container Toolkit).
-- **Production images:** `docker/Dockerfile.{hardware,simulation}`, built by `build-docker.yaml` on push to `jazzy`. HW drops `rosbot_gazebo`, sim drops `rosbot_bringup`.
-- **CI:** `ci.yaml` orchestrates `pre-commit` → `tests.yaml` (`colcon test` over `packages-select-regex: rosbot*`) → (on `jazzy`) `build-docker.yaml`. `rosbot_bringup` tests run with fake HW topics (`hardware_bridge:=False`); `rosbot_gazebo` keeps only offline launch/schema tests (real-Gazebo tests removed).
+- **Production images:** `docker/Dockerfile.{hardware,simulation}`, built by `build-docker.yaml` on push to `lyrical`. HW drops `rosbot_gazebo`, sim drops `rosbot_bringup`.
+- **CI:** `ci.yaml` orchestrates `pre-commit` → `tests.yaml` (`colcon test` over `packages-select-regex: rosbot*`) → (on `lyrical`) `build-docker.yaml`. `rosbot_bringup` tests run with fake HW topics (`hardware_bridge:=False`); `rosbot_gazebo` keeps only offline launch/schema tests (real-Gazebo tests removed).
 - **VS Code tasks:** inherited from `panther` repo, `build.sh` uses `--packages-up-to panther` — prefer manual `colcon build` from §3.2.
 
 ---
@@ -183,6 +183,7 @@ Format: `date — one-line summary (link)`. Detail lives in code + [.claude/spec
 - *2026-11-18 — `RosbotSystem`/`RosbotImuSensor` `on_activate` drains its subscription with `take()` instead of waiting for the CM executor, and `connection_check_period_ms` 1000 → 20. The old spin-wait deadlocked any single-threaded CM executor (activation failed after 25 s on ROSbot 3) and broke ros2_control's rule that components must not block the CM executor. Measured on ROSbot 3 with a test `ros2_control_node`: stock MultiThreaded 31% of a core, SingleThreaded 25%, EventsExecutor 17%; upstream `ros2_control_node` hard-codes MultiThreaded. Spec: [.claude/specs/hw-activation-take.md](.claude/specs/hw-activation-take.md).*
 - *2026-11-18 — [controller.yaml](rosbot_controller/launch/controller.yaml) resolves `controllers.yaml` through `$(command ...)` while the launch file is parsed, and `ros2_control_node` + spawner start without the old 3 s timer that only waited for that `sed`. Measured on ROSbot 3 (launch start → controllers active, 5 restarts each): 7.2 s or 9.3 s with the timer, 6.8–7.1 s without. **Why the 9.3 s outliers:** in the robot world a new Fast DDS participant often learns about an existing one only from its periodic announcement (default every 3 s), so a fresh client waits 0–3 s for a service; more initial announcements on the new side do not help, a 0.5 s announcement period on the existing side caps it at ~0.55 s. Starting the spawner early lets it discover controller_manager while the MCU bridge is still coming up, off the critical path. Launch YAML `on_exit` accepts only `shutdown`, hence `$(command ...)` rather than starting nodes after the `sed` process exits.*
 - *2026-12-03 — `husarion_components_description` split (its #38): Gazebo launch files + bridge configs moved to the sibling package `husarion_components_gazebo` in the same repo, which exec_depends on the full Gazebo stack. `spawn_robot.yaml` includes `gz_components.launch.py` from there. Because both packages come with one `vcs import`, a hardware build must scope rosdep (`--from-paths $(colcon list --packages-up-to rosbot_bringup --paths-only)`, as in `docker/Dockerfile.hardware`) or drop a `COLCON_IGNORE` in it (rosbot-snap); `rosdep install --from-path src` pulls Gazebo. `rosbot_controller` now declares `joint_trajectory_controller`, which it loads for the XL arm and previously got only transitively.*
+- *2026-12-10 — **Lyrical becomes the main branch; `jazzy` is maintenance.** Port lives in `lyrical` (Ubuntu 26.04, `husarion/ros:lyrical-*` images — `husarnet/ros` has no Lyrical tags). Three Lyrical-only breaks: (1) ros2_control 6.x removed the raw-pointer `StateInterface`/`CommandInterface` ctor — `rosbot_hardware_interfaces` now lets the base class export interfaces from the URDF and reads/writes them through handles resolved in `on_activate` (same code builds on Jazzy 4.50; a URDF-exported command starts as NaN, `write()` sends 0 for non-finite); husarion_controllers pinned to `13378d1` in **both** `.repos` files (the simulation import otherwise rolls it back). (2) robot_localization 3.11 ships `ekf_node` as a lifecycle node with no autostart. **Dead ends:** a launch `lifecycle_node` + `autostart` creates launch_ros's ROS adapter → the 2026-08-12 double-shutdown race with `on_exit: shutdown` + a `launch_ros_<pid>` node on `/`; `nav2_lifecycle_manager` in a separate process hit a startup race (~1 in 8 bringups) where `ekf_node` dropped the `change_state` response ("failed to send response ... (timeout)"), the manager blocked forever and needed SIGKILL. **Fix:** [rosbot_localization/src/ekf_node.cpp](rosbot_localization/src/ekf_node.cpp) runs `robot_localization::RosEkf` and calls `configure()`/`activate()` in-process (pre-shutdown callback takes it down cleanly). (3) `husarion_asset_server`'s prebuilt binary is built per distro from release 0.5.0 (`asset_server-X.Y.Z-<distro>-linux-<arch>`, r2r 0.9.7); the Jazzy binary dies on Lyrical with `undefined symbol: rcl_timer_init`. Verified in containers: full `colcon test` 524 tests green + 3 extra `rosbot_bringup`/`rosbot_localization` runs green, with a locally built Lyrical asset_server seeded into the build dir.*
 
 ---
 

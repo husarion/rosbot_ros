@@ -74,9 +74,6 @@ public:
   on_error(const rclcpp_lifecycle::State &previous_state) override;
 
   ROSBOT_HARDWARE_INTERFACES_PUBLIC
-  std::vector<StateInterface> export_state_interfaces() override;
-
-  ROSBOT_HARDWARE_INTERFACES_PUBLIC
   return_type read(const rclcpp::Time &time,
                    const rclcpp::Duration &period) override;
 
@@ -89,6 +86,9 @@ protected:
   rclcpp::Subscription<Imu>::SharedPtr imu_subscriber_ = nullptr;
 
   std::vector<double> imu_sensor_state_;
+  // Same order as the sensor's state interfaces in the URDF; resolved in
+  // on_activate.
+  std::vector<StateInterface::SharedPtr> imu_sensor_state_handles_;
 
   std::shared_ptr<rclcpp::Node> node_;
 
