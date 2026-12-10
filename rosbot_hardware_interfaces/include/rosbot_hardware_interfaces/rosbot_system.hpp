@@ -76,12 +76,6 @@ public:
   on_error(const rclcpp_lifecycle::State &previous_state) override;
 
   ROSBOT_HARDWARE_INTERFACES_PUBLIC
-  std::vector<StateInterface> export_state_interfaces() override;
-
-  ROSBOT_HARDWARE_INTERFACES_PUBLIC
-  std::vector<CommandInterface> export_command_interfaces() override;
-
-  ROSBOT_HARDWARE_INTERFACES_PUBLIC
   return_type read(const rclcpp::Time &time,
                    const rclcpp::Duration &period) override;
 
@@ -108,6 +102,13 @@ protected:
   std::map<std::string, double> pos_state_;
   std::map<std::string, double> vel_state_;
   std::map<std::string, double> eff_state_;
+
+  // Interfaces are exported by the base class from the URDF; these handles
+  // are resolved once in on_activate so read()/write() avoid name lookups.
+  std::map<std::string, StateInterface::SharedPtr> pos_state_handles_;
+  std::map<std::string, StateInterface::SharedPtr> vel_state_handles_;
+  std::map<std::string, StateInterface::SharedPtr> eff_state_handles_;
+  std::map<std::string, CommandInterface::SharedPtr> vel_command_handles_;
 
   std::shared_ptr<rclcpp::Node> node_;
 

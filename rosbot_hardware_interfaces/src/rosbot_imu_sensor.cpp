@@ -15,6 +15,7 @@
 #include "rosbot_hardware_interfaces/rosbot_imu_sensor.hpp"
 
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "rclcpp/logging.hpp"
@@ -58,8 +59,13 @@ CallbackReturn RosbotImuSensor::on_cleanup(const rclcpp_lifecycle::State &) {
 CallbackReturn RosbotImuSensor::on_activate(const rclcpp_lifecycle::State &) {
   RCLCPP_INFO(rclcpp::get_logger("RosbotImuSensor"), "Activating");
 
+  imu_sensor_state_handles_.clear();
   for (auto i = 0u; i < imu_sensor_state_.size(); i++) {
     imu_sensor_state_[i] = 0.0;
+    imu_sensor_state_handles_.push_back(get_state_interface_handle(
+        info_.sensors[0].name + "/" +
+        info_.sensors[0].state_interfaces[i].name));
+    std::ignore = set_state(imu_sensor_state_handles_[i], 0.0, true);
   }
 
   imu_subscriber_ = node_->create_subscription<Imu>(
@@ -121,17 +127,6 @@ CallbackReturn RosbotImuSensor::on_error(const rclcpp_lifecycle::State &) {
   return CallbackReturn::SUCCESS;
 }
 
-std::vector<StateInterface> RosbotImuSensor::export_state_interfaces() {
-  std::vector<StateInterface> state_interfaces;
-  for (auto i = 0u; i < info_.sensors[0].state_interfaces.size(); i++) {
-    state_interfaces.emplace_back(StateInterface(
-        info_.sensors[0].name, info_.sensors[0].state_interfaces[i].name,
-        &imu_sensor_state_[i]));
-  }
-
-  return state_interfaces;
-}
-
 void RosbotImuSensor::cleanup_node() { imu_subscriber_.reset(); }
 
 void RosbotImuSensor::imu_cb(const std::shared_ptr<Imu> msg) {
@@ -162,6 +157,11 @@ return_type RosbotImuSensor::read(const rclcpp::Time &,
   imu_sensor_state_[7] = imu_msg->linear_acceleration.x;
   imu_sensor_state_[8] = imu_msg->linear_acceleration.y;
   imu_sensor_state_[9] = imu_msg->linear_acceleration.z;
+
+  for (auto i = 0u; i < imu_sensor_state_handles_.size(); i++) {
+    std::ignore =
+        set_state(imu_sensor_state_handles_[i], imu_sensor_state_[i], true);
+  }
 
   return return_type::OK;
 }

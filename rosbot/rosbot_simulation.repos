@@ -10,7 +10,7 @@ repositories:
   husarion_controllers:
     type: git
     url: https://github.com/husarion/husarion_controllers
-    version: 5e3b8974437572f3e60d75fff2e72acabc4e86b6
+    version: 13378d1f10eedde4433f82a5498c348b9ba34a80
   husarion_gz_worlds:
     type: git
     url: https://github.com/husarion/husarion_gz_worlds
