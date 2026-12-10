@@ -63,11 +63,11 @@ falls back to its own animations.
 
 | State | Animation | Shown when | Look | Rendered by |
 | --- | --- | --- | --- | --- |
-| STANDBY | `standby` | Nobody drives: source `not_published` (no input within 0.2 s). | Dim white front, dim red rear. A bright pulse runs from the front and rear centres to the sides in 2 s, then rests for 1 s. | driver |
-| MANUAL_ACTION | `manual_action` | A human drives: source `manual` (gamepad, keyboard teleop, Cockpit), or `unknown` (plain `cmd_vel`, which is reported only while it is moving the robot). | Dim white front, dim red rear with bright white / red stripes flowing outward from the centres, about 6 LEDs per second, without a pause. | driver |
-| AUTONOMOUS_ACTION | `autonomous_action` | nav2 drives: source `autonomous`. | As MANUAL_ACTION, but the stripes are cyan. | driver |
+| STANDBY | `standby` | Nobody drives: source `not_published` (no input within 0.2 s). | Dim white front, dim red rear. A soft bright pulse runs from the front and rear centres to the sides in 2 s, then rests for 1 s. | driver |
+| MANUAL_ACTION | `manual_action` | A human drives: source `manual` (gamepad, keyboard teleop, Cockpit), or `unknown` (plain `cmd_vel`, which is reported only while it is moving the robot). | Dim white front, dim red rear. The two centre LEDs at the front brighten to white and the two at the rear to red, then fade while the glow spreads sideways; one pulse every 0.76 s. | driver |
+| AUTONOMOUS_ACTION | `autonomous_action` | nav2 drives: source `autonomous`. | As MANUAL_ACTION, but both pulses are cyan. | driver |
 | Firmware idle | – | No frame from the driver for 1 s and the robot stands still. | Expands from the centre outward, fading between colours. | firmware |
-| Firmware MOVING | – | No frame from the driver for 1 s while a wheel is commanded or turns faster than 0.5 rad/s (held for 1 s after the wheels stop). Firmware newer than v2.5.0. | Whole strip blinks amber (255, 80, 0) at 2 Hz, full brightness. | firmware |
+| Firmware MOVING | – | No frame from the driver for 1 s while a wheel is commanded or turns faster than 0.5 rad/s (held for 1 s after the wheels stop). Firmware newer than v2.5.0. | As AUTONOMOUS_ACTION, but both pulses are orange (255, 80, 0). | firmware |
 
 The driver stops publishing when `current_animation` is `none`, when
 `led_strip/enable` is called with `false`, with the `led_strip:=False` launch

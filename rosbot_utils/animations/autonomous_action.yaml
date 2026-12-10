@@ -1,4 +1,4 @@
 ---
-# AUTONOMOUS_ACTION: nav2 drives. MANUAL_ACTION's motion with cyan stripes.
+# AUTONOMOUS_ACTION: nav2 drives. MANUAL_ACTION's pulse in cyan.
 frequency: 25.0
 brightness: 1.0
