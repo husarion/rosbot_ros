@@ -7,6 +7,12 @@ ROS 2 packages for Husarion ROSbot Series.
   <img src="https://husarion.com/img/rosbot_xl/RbXL_5_medium.png" alt="ROSbot XL" width="40%"/>
 </p>
 
+| ROS distro | Supported |
+| ---------- | --------- |
+| Jazzy      | ✅ |
+| Humble     | ❌ last supported: [`humble`](https://github.com/husarion/rosbot_ros/tree/humble) tag |
+| Noetic     | ❌ last supported: [`noetic`](https://github.com/husarion/rosbot_ros/tree/noetic) tag |
+
 ## 📚 ROS API
 
 Documentation is available in ROS_API.md.
