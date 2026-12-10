@@ -26,7 +26,7 @@ launch:
 
   - arg:
       name: led_animation
-      default: ready
+      default: standby
       description: ROSbot XL only. LED animation published by default. 'none' publishes nothing (the firmware
         idle animation shows); any other value is an animation discovered under rosbot_utils/animations
         (or the user dir). Switch live with `ros2 param set /<ns>/animation_publisher current_animation

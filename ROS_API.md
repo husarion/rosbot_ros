@@ -47,12 +47,44 @@ back automatically — no button, no mode switch. Plain `cmd_vel` still works,
 it is just the lowest priority now.
 
 `twist_mux_controller/source` tells you who is driving. On ROSbot XL the LED
-strip follows it: `autonomous` plays the `navigation` animation, everything
-else plays `ready` (turn this off with `follow_cmd_vel_source: false` in
-`rosbot_utils/config/<robot_model>/config.yaml`).
+strip follows it, see [LED animations](#led-animations).
 
 Priorities and the 0.2 s timeout live in
 [`rosbot_controller/config/<model>/controllers.yaml`](rosbot_controller/config/).
+
+### LED animations
+
+ROSbot XL only. The 18-LED strip around the body shows who is driving, in the
+same visual language as the Husarion UGV (Panther, Lynx) lights: dim white at
+the front and dim red at the rear, with a moving pattern on top. The
+`animation_publisher` node picks the state from `twist_mux_controller/source`
+and publishes it on `led_strip`; when the driver publishes nothing the firmware
+falls back to its own animations.
+
+| State | Animation | Shown when | Look | Rendered by |
+| --- | --- | --- | --- | --- |
+| STANDBY | `standby` | Nobody drives: source `not_published` (no input within 0.2 s). | Dim white front, dim red rear. A bright pulse runs from the front and rear centres to the sides in 2 s, then rests for 1 s. | driver |
+| MANUAL_ACTION | `manual_action` | A human drives: source `manual` (gamepad, keyboard teleop, Cockpit), or `unknown` (plain `cmd_vel`, which is reported only while it is moving the robot). | Dim white front, dim red rear with bright white / red stripes flowing outward from the centres, about 6 LEDs per second, without a pause. | driver |
+| AUTONOMOUS_ACTION | `autonomous_action` | nav2 drives: source `autonomous`. | As MANUAL_ACTION, but the stripes are cyan. | driver |
+| Firmware idle | none | Firmware idle — no frame from the driver for 1 s and the robot stands still: existing idle animation (expands from the centre, fading colours). | | firmware |
+| Firmware MOVING | none | Firmware MOVING — no frame from the driver for 1 s while the wheels are commanded or moving: amber animation (details TBD). | | firmware |
+
+The driver stops publishing when `current_animation` is `none`, when
+`led_strip/enable` is called with `false`, with the `led_strip:=False` launch
+arg, or when the driver is not running.
+
+Which animation each state plays is set by the `standby_animation`,
+`manual_action_animation` and `autonomous_action_animation` parameters in
+`rosbot_utils/config/rosbot_xl/config.yaml`. Set `follow_cmd_vel_source: false`
+there to stop following the source and pick an animation by hand with
+`ros2 param set /<namespace>/animation_publisher current_animation <name>`
+(`rainbow` and `turn_off` are also shipped; your own PNGs go in
+`<config_dir>/rosbot_utils/animations`).
+
+The names used before the UGV-style states still work: `ready` is an alias of
+`standby` and `navigation` of `autonomous_action`, and the old
+`ready_animation` / `navigation_animation` parameters are still read when the
+new ones are not set.
 
 ### Available Nodes
 

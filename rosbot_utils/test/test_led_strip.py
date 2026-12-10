@@ -67,6 +67,18 @@ def led_strip_launch_description():
     return LaunchDescription([led_node, ReadyToTest()])
 
 
+@launch_pytest.fixture
+def legacy_parameters_launch_description():
+    led_node = Node(
+        package="rosbot_utils",
+        executable="animation_publisher",
+        name=NODE_NAME,
+        parameters=[{"ready_animation": "rainbow", "navigation_animation": "turn_off"}],
+        output="screen",
+    )
+    return LaunchDescription([led_node, ReadyToTest()])
+
+
 def _write_animation(directory, name, frequency):
     """Write a minimal <name>.png (4 frames x NUM_LEDS, rgb8) plus its sidecar."""
     rows = b"".join(b"\x00" + bytes([255, 0, 255]) * NUM_LEDS for _ in range(4))
@@ -159,9 +171,21 @@ def test_current_animation_parameter():
         assert _count_within(node, received, 1.0) == 0, "still publishing after 'none'"
 
         # A valid animation resumes publishing.
-        result = _set_animation(node, client, "ready")
-        assert result.successful, f"'ready' rejected: {result.reason}"
-        assert _count_within(node, received, 1.0) > 0, "did not resume after 'ready'"
+        result = _set_animation(node, client, "standby")
+        assert result.successful, f"'standby' rejected: {result.reason}"
+        assert _count_within(node, received, 1.0) > 0, "did not resume after 'standby'"
+
+        # Names from before the UGV-style states stay selectable (the snap seeds
+        # `ready`) and play the same frames as their replacements.
+        for old, new in (("ready", "standby"), ("navigation", "autonomous_action")):
+            assert _set_animation(node, client, new).successful
+            _count_within(node, received, 0.5)
+            new_frames = {bytes(m.data) for m in received}
+            result = _set_animation(node, client, old)
+            assert result.successful, f"legacy '{old}' rejected: {result.reason}"
+            _count_within(node, received, 0.5)
+            old_frames = {bytes(m.data) for m in received}
+            assert old_frames & new_frames, f"'{old}' does not play the '{new}' frames"
 
         # An unknown name is rejected by the on-set validation callback.
         result = _set_animation(node, client, "does-not-exist")
@@ -248,12 +272,19 @@ def test_animation_follows_cmd_vel_source():
             assert future.done(), "get current_animation did not respond"
             return future.result().values[0].string_value
 
-        # nav2 driving -> navigation; a human or nobody -> ready.
-        publish_source("autonomous")
-        assert current() == "navigation", "autonomous source did not select 'navigation'"
-        for human in ("manual", "unknown", "not_published"):
-            publish_source(human)
-            assert current() == "ready", f"source '{human}' did not select 'ready'"
+        # nav2 -> AUTONOMOUS_ACTION; a human or plain cmd_vel (reported only
+        # while it drives) -> MANUAL_ACTION; nobody -> STANDBY.
+        expected = (
+            ("autonomous", "autonomous_action"),
+            ("manual", "manual_action"),
+            ("not_published", "standby"),
+            ("unknown", "manual_action"),
+            ("autonomous", "autonomous_action"),
+            ("not_published", "standby"),
+        )
+        for source, animation in expected:
+            publish_source(source)
+            assert current() == animation, f"source '{source}' did not select '{animation}'"
 
         # Opting out at runtime leaves a hand-picked animation alone.
         assert _set_parameters(
@@ -267,7 +298,7 @@ def test_animation_follows_cmd_vel_source():
             node, client, [Parameter("follow_cmd_vel_source", Parameter.Type.BOOL, True)]
         ).successful
         publish_source("autonomous")
-        assert current() == "navigation", "did not resume following after opting back in"
+        assert current() == "autonomous_action", "did not resume following after opting back in"
 
         node.destroy_node()
     finally:
@@ -301,11 +332,32 @@ def test_led_strip_enable_service():
         # resume publishing, and enabling must bring back the new animation.
         param_client = AsyncParameterClient(node, NODE_NAME)
         assert param_client.wait_for_services(timeout_sec=15.0)
-        assert _set_animation(node, param_client, "ready").successful
+        assert _set_animation(node, param_client, "standby").successful
         assert _count_within(node, received, 1.0) == 0, "disable overridden by parameter set"
 
         assert call(True).success
         assert _count_within(node, received, 1.0) > 0, "did not resume after enable"
+
+        node.destroy_node()
+    finally:
+        rclpy.shutdown()
+
+
+@pytest.mark.launch(fixture=legacy_parameters_launch_description)
+def test_legacy_state_parameters_are_honoured():
+    """A config_dir from before the rename keeps its custom state mapping."""
+    rclpy.init()
+    try:
+        node = rclpy.create_node("test_legacy_state_parameters")
+        client = AsyncParameterClient(node, NODE_NAME)
+        assert client.wait_for_services(timeout_sec=15.0), "parameter services unavailable"
+
+        names = ["standby_animation", "manual_action_animation", "autonomous_action_animation"]
+        future = client.get_parameters(names)
+        rclpy.spin_until_future_complete(node, future, timeout_sec=5.0)
+        assert future.done(), "get parameters did not respond"
+        values = [v.string_value for v in future.result().values]
+        assert values == ["rainbow", "manual_action", "turn_off"], values
 
         node.destroy_node()
     finally:

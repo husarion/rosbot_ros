@@ -25,11 +25,12 @@
 // without disturbing that selection, so a caller can silence the strip and
 // later restore whatever animation was running. Unless
 // `follow_cmd_vel_source` is turned off, the selection tracks the driver's
-// `twist_mux_controller/source`: nav2 driving shows `navigation_animation`,
-// a human or nobody shows `ready_animation`. Frames are published as
-// sensor_msgs/Image (1 x led_count, rgb8, BEST_EFFORT) at the animation's
-// frequency; a PNG row wider than led_count is cropped to the first led_count
-// columns, narrower rows are padded black. Supersedes the retired
+// `twist_mux_controller/source`: nav2 driving shows
+// `autonomous_action_animation`, a human (or any plain `cmd_vel` publisher)
+// shows `manual_action_animation`, nobody shows `standby_animation`. Frames are
+// published as sensor_msgs/Image (1 x led_count, rgb8, BEST_EFFORT) at the
+// animation's frequency; a PNG row wider than led_count is cropped to the first
+// led_count columns, narrower rows are padded black. Supersedes the retired
 // led_strip_rainbow / led_strip_car_wave nodes.
 
 #define STB_IMAGE_IMPLEMENTATION
@@ -54,10 +55,11 @@ namespace {
 constexpr char kReservedNone[] = "none";
 constexpr double kDefaultFrequency = 25.0;
 constexpr double kDefaultBrightness = 1.0;
-// The one `twist_mux_controller/source` value that means nav2 is driving. Its
-// siblings — `manual`, `unknown`, `not_published` — all mean a human is at the
-// controls or nobody is.
 constexpr char kSourceAutonomous[] = "autonomous";
+constexpr char kSourceManual[] = "manual";
+// Plain `cmd_vel` (lowest priority). twist_mux reports it only while it is
+// actively commanding, so the robot is moving under someone's control.
+constexpr char kSourceUnknown[] = "unknown";
 } // namespace
 
 class AnimationPublisher : public rclcpp::Node {
@@ -117,7 +119,7 @@ public:
         });
 
     const auto initial =
-        declare_parameter<std::string>("current_animation", "ready");
+        declare_parameter<std::string>("current_animation", "standby");
     if (initial != kReservedNone &&
         animations_.find(initial) == animations_.end()) {
       RCLCPP_WARN(get_logger(),
@@ -130,8 +132,24 @@ public:
     }
 
     declare_parameter<bool>("follow_cmd_vel_source", true);
-    declare_parameter<std::string>("navigation_animation", "navigation");
-    declare_parameter<std::string>("ready_animation", "ready");
+    // A config_dir created before the rename still sets the old parameter
+    // names; honour them so a customised mapping survives the update.
+    const auto &overrides =
+        get_node_parameters_interface()->get_parameter_overrides();
+    auto legacy_or = [&overrides](const char *old_name, const char *fallback) {
+      const auto it = overrides.find(old_name);
+      return it != overrides.end() &&
+                     it->second.get_type() ==
+                         rclcpp::ParameterType::PARAMETER_STRING
+                 ? it->second.get<std::string>()
+                 : std::string(fallback);
+    };
+    declare_parameter<std::string>("standby_animation",
+                                   legacy_or("ready_animation", "standby"));
+    declare_parameter<std::string>("manual_action_animation", "manual_action");
+    declare_parameter<std::string>(
+        "autonomous_action_animation",
+        legacy_or("navigation_animation", "autonomous_action"));
 
     // The driver's twist_mux_controller latches the winning velocity source and
     // republishes only on change, so a transient_local + reliable subscription
@@ -333,19 +351,23 @@ private:
     return out;
   }
 
-  // Show what is driving the robot: nav2 gets `navigation_animation`, a human
-  // (or nobody) gets `ready_animation`. Routed through the `current_animation`
+  // Show what is driving the robot: nav2 gets `autonomous_action_animation`, a
+  // human or plain `cmd_vel` gets `manual_action_animation`, nobody gets
+  // `standby_animation`. Routed through the `current_animation`
   // parameter rather than straight into Activate(), so `ros2 param get` keeps
-  // reporting what is actually on the strip. All three parameters are read live
+  // reporting what is actually on the strip. All parameters are read live
   // — `follow_cmd_vel_source:=false` hands the strip back at runtime.
   void OnCmdVelSource(const std::string &source) {
     if (!get_parameter("follow_cmd_vel_source").as_bool()) {
       return;
     }
-    const auto wanted =
-        get_parameter(source == kSourceAutonomous ? "navigation_animation"
-                                                  : "ready_animation")
-            .as_string();
+    const char *param = "standby_animation";
+    if (source == kSourceAutonomous) {
+      param = "autonomous_action_animation";
+    } else if (source == kSourceManual || source == kSourceUnknown) {
+      param = "manual_action_animation";
+    }
+    const auto wanted = get_parameter(param).as_string();
     if (wanted.empty() || wanted == active_) {
       return;
     }

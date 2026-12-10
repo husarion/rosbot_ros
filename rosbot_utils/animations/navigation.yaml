@@ -1,3 +1,4 @@
 ---
+# Alias of autonomous_action (pre-2026-12 name). Keep both PNGs byte-identical.
 frequency: 25.0
 brightness: 1.0
