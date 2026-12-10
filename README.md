@@ -2,10 +2,10 @@
 
 ROS 2 packages for Husarion ROSbot Series.
 
-<div style="display: flex; justify-content: center; gap: 10px;">
-  <img src="https://husarion.com/assets/images/rosbot3-preview2-f7dee8f0b4ea4de02e80d4dc9f2ca286.png" alt="ROSbot" style="width: 45%;"/>
-  <img src="https://husarion.com/assets/images/RbXL_5_medium-a3a59b28a740574879d9e80d56c5268f.png" alt="ROSbot XL" style="width: 40%;"/>
-</div>
+<p align="center">
+  <img src="https://husarion.com/img/howToStart/rosbot3/rosbot3-preview2.png" alt="ROSbot" width="45%"/>
+  <img src="https://husarion.com/img/rosbot_xl/RbXL_5_medium.png" alt="ROSbot XL" width="40%"/>
+</p>
 
 ## 📚 ROS API
 
