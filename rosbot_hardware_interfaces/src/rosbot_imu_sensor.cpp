@@ -62,9 +62,9 @@ CallbackReturn RosbotImuSensor::on_activate(const rclcpp_lifecycle::State &) {
   imu_sensor_state_handles_.clear();
   for (auto i = 0u; i < imu_sensor_state_.size(); i++) {
     imu_sensor_state_[i] = 0.0;
-    imu_sensor_state_handles_.push_back(get_state_interface_handle(
-        info_.sensors[0].name + "/" +
-        info_.sensors[0].state_interfaces[i].name));
+    imu_sensor_state_handles_.push_back(
+        get_state_interface_handle(info_.sensors[0].name + "/" +
+                                   info_.sensors[0].state_interfaces[i].name));
     std::ignore = set_state(imu_sensor_state_handles_[i], 0.0, true);
   }
 
