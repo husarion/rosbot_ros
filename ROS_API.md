@@ -69,9 +69,10 @@ falls back to its own animations.
 | Firmware idle | – | No frame from the driver for 1 s and the robot stands still. | Expands from the centre outward, fading between colours. | firmware |
 | Firmware MOVING | – | No frame from the driver for 1 s while a wheel is commanded or turns faster than 0.5 rad/s (held for 1 s after the wheels stop). Firmware newer than v2.5.0. | As AUTONOMOUS_ACTION, but both pulses are orange (255, 80, 0). | firmware |
 
-The driver stops publishing when `current_animation` is `none`, when
-`led_strip/enable` is called with `false`, with the `led_strip:=False` launch
-arg, or when the driver is not running.
+The driver stops publishing when `led_strip/enable` is called with `false`,
+with the `led_strip:=False` launch arg, when `current_animation` is `none` with
+`follow_cmd_vel_source: false` (in follow mode the next source change replaces
+`none`), or when the driver is not running.
 
 Which animation each state plays is set by the `standby_animation`,
 `manual_action_animation` and `autonomous_action_animation` parameters in
@@ -84,7 +85,8 @@ there to stop following the source and pick an animation by hand with
 The names used before the UGV-style states still work: `ready` is an alias of
 `standby` and `navigation` of `autonomous_action`, and the old
 `ready_animation` / `navigation_animation` parameters are still read when the
-new ones are not set.
+new ones are not set (`ready_animation` now sets only STANDBY, not
+MANUAL_ACTION).
 
 ### Available Nodes
 
@@ -165,7 +167,7 @@ There are also additional topics related with the ROSbot firmware. For more info
 | 🤖  | 🖥️  | SERVICE                | DESCRIPTION                                                                                                                                                                |
 | --- | --- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ✅  | ❌  | **`husarion_asset_server/get_asset`** | Resolves a `package://PKG/REL` URI to bytes (ranged fetch) for the description packages `husarion_asset_server` owns. <br /> *[husarion_asset_msgs/srv/GetAsset]* |
-| ✅  | ❌  | **`led_strip/enable`** | ROSbot XL only. Enables (`data: true`) or disables (`data: false`) the LED strip animation. While disabled the `animation_publisher` node neither computes nor publishes the `led_strip` image, and the firmware animation shows instead (idle, or amber MOVING while the wheels move). The `current_animation` parameter is remembered across the gate, so enabling resumes whatever was selected. <br /> *[std_srvs/SetBool]* |
+| ✅  | ❌  | **`led_strip/enable`** | ROSbot XL only. Enables (`data: true`) or disables (`data: false`) the LED strip animation. While disabled the `animation_publisher` node neither computes nor publishes the `led_strip` image, and the firmware animation shows instead (idle, or orange MOVING while the wheels move with firmware newer than v2.5.0). The `current_animation` parameter is remembered across the gate, so enabling resumes whatever was selected. <br /> *[std_srvs/SetBool]* |
 
 ## Packages
 

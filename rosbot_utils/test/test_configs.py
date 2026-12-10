@@ -14,6 +14,7 @@
 
 """Schema sanity for the per-model configs consumed by rosbot_bringup."""
 
+import filecmp
 import os
 
 import pytest
@@ -39,3 +40,14 @@ def test_config_yaml_parses(robot_model):
         f"{path}: battery_alert.percentage_threshold must be a fraction in (0, 1) "
         f"(got {params['percentage_threshold']})"
     )
+
+
+@pytest.mark.parametrize("old, new", [("ready", "standby"), ("navigation", "autonomous_action")])
+def test_legacy_animation_pngs_are_identical(old, new):
+    """The snap seeds `ready`, so the old names must keep playing the new looks."""
+    animations = os.path.join(get_package_share_directory("rosbot_utils"), "animations")
+    assert filecmp.cmp(
+        os.path.join(animations, f"{old}.png"),
+        os.path.join(animations, f"{new}.png"),
+        shallow=False,
+    ), f"{old}.png drifted from {new}.png; copy it again"
