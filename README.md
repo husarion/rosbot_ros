@@ -9,7 +9,8 @@ ROS 2 packages for Husarion ROSbot Series.
 
 | ROS distro | Supported |
 | ---------- | --------- |
-| Jazzy      | ✅ |
+| Lyrical    | ✅ [`lyrical`](https://github.com/husarion/rosbot_ros/tree/lyrical) branch (main development) |
+| Jazzy      | ✅ [`jazzy`](https://github.com/husarion/rosbot_ros/tree/jazzy) branch (maintenance: fixes only) |
 | Humble     | ❌ last supported: [`humble`](https://github.com/husarion/rosbot_ros/tree/humble) tag |
 | Noetic     | ❌ last supported: [`noetic`](https://github.com/husarion/rosbot_ros/tree/noetic) tag |
 
