@@ -12,6 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import hashlib
+import os
+
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
@@ -29,6 +33,22 @@ from launch.substitutions import (
     PathJoinSubstitution,
 )
 from launch_ros.substitutions import FindPackageShare
+from rosbot_utils.firmware_version import FIRMWARE_VERSION
+
+
+def shipped_firmware_sha256(robot_model):
+    # The packaged release, not a config_dir override: the bridge reports any
+    # other image as modified.
+    path = os.path.join(
+        get_package_share_directory("rosbot_utils"),
+        "firmware",
+        f"{robot_model}-{FIRMWARE_VERSION}.bin",
+    )
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        return ""
 
 
 def generate_bridge_launch(context, *args, **kwargs):
@@ -57,7 +77,10 @@ def generate_bridge_launch(context, *args, **kwargs):
         name="pre_communication",
     )
 
-    bridge_launch_args = [("namespace", namespace)]
+    bridge_launch_args = [
+        ("namespace", namespace),
+        ("expected_firmware_sha256", shipped_firmware_sha256(robot_model)),
+    ]
     if robot_model == "rosbot":
         bridge_launch_args.extend(
             [
