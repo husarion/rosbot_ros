@@ -21,5 +21,5 @@ components:
 
   - type: oak_d_pro
     parent_link: camera_mount_link
-    xyz: 0.01 0.035 0.02
+    xyz: -0.0129 0.035 0.0152
     rpy: 0.0 0.0 0.0
