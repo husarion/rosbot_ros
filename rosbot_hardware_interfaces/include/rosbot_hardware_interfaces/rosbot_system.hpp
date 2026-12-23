@@ -15,6 +15,12 @@
 #ifndef ROSBOT_HARDWARE_INTERFACES__ROSBOT_SYSTEM_HPP_
 #define ROSBOT_HARDWARE_INTERFACES__ROSBOT_SYSTEM_HPP_
 
+#include <chrono>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
 #include "rosbot_hardware_interfaces/visibility_control.hpp"
 
 #include "rclcpp/rclcpp.hpp"
@@ -29,6 +35,7 @@
 #include "realtime_tools/realtime_publisher.hpp"
 #include "realtime_tools/realtime_thread_safe_box.hpp"
 
+#include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "std_msgs/msg/float32_multi_array.hpp"
 
@@ -41,6 +48,7 @@ using CommandInterface = hardware_interface::CommandInterface;
 
 using JointState = sensor_msgs::msg::JointState;
 using Float32MultiArray = std_msgs::msg::Float32MultiArray;
+using DiagnosticArray = diagnostic_msgs::msg::DiagnosticArray;
 
 class RosbotSystem : public hardware_interface::SystemInterface {
 public:
@@ -113,6 +121,22 @@ protected:
   std::shared_ptr<rclcpp::Node> node_;
 
   void motor_state_cb(const std::shared_ptr<JointState> msg);
+
+  // Reports only: returning an error from read() would deactivate the drive
+  // for good, while the link usually comes back within seconds.
+  void check_feedback_age(const std::shared_ptr<JointState> &motor_state);
+
+  std::shared_ptr<rclcpp::Publisher<DiagnosticArray>> diagnostics_publisher_ =
+      nullptr;
+  std::shared_ptr<realtime_tools::RealtimePublisher<DiagnosticArray>>
+      realtime_diagnostics_publisher_ = nullptr;
+  DiagnosticArray diagnostics_msg_;
+
+  std::shared_ptr<JointState> last_motor_state_;
+  // Steady clock: an NTP step must not fake or hide a gap.
+  std::chrono::steady_clock::time_point last_feedback_time_;
+  std::chrono::steady_clock::time_point last_report_time_;
+  bool feedback_stale_ = false;
 
   std::vector<std::string> velocity_command_joint_order_;
 

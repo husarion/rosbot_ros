@@ -26,6 +26,13 @@
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
 
 namespace rosbot_hardware_interfaces {
+namespace {
+// Above the MCU command timeout (300 ms) and well above the worst gap measured
+// on that link under full CPU load (78 ms, commands direction).
+constexpr std::chrono::milliseconds kFeedbackTimeout{500};
+constexpr std::chrono::seconds kDiagnosticsPeriod{1};
+} // namespace
+
 CallbackReturn RosbotSystem::on_init(
     const hardware_interface::HardwareComponentInterfaceParams &params) {
   RCLCPP_INFO(rclcpp::get_logger("RosbotSystem"), "Initializing");
@@ -198,6 +205,18 @@ CallbackReturn RosbotSystem::on_activate(const rclcpp_lifecycle::State &) {
           motor_command_publisher_);
   motor_command_msg_.data.assign(velocity_command_joint_order_.size(), 0.0f);
 
+  diagnostics_publisher_ =
+      node_->create_publisher<DiagnosticArray>("diagnostics", 10);
+  realtime_diagnostics_publisher_ =
+      std::make_shared<realtime_tools::RealtimePublisher<DiagnosticArray>>(
+          diagnostics_publisher_);
+  diagnostics_msg_.status.resize(1);
+  diagnostics_msg_.status[0].name = "rosbot_system: Wheel feedback";
+  diagnostics_msg_.status[0].hardware_id = "rosbot_system";
+  last_motor_state_.reset();
+  last_report_time_ = {};
+  feedback_stale_ = false;
+
   motor_state_subscriber_ = node_->create_subscription<JointState>(
       "_motors/feedback", rclcpp::SensorDataQoS(),
       std::bind(&RosbotSystem::motor_state_cb, this, std::placeholders::_1));
@@ -263,12 +282,50 @@ void RosbotSystem::cleanup_node() {
   motor_state_subscriber_.reset();
   realtime_motor_command_publisher_.reset();
   motor_command_publisher_.reset();
+  realtime_diagnostics_publisher_.reset();
+  diagnostics_publisher_.reset();
 }
 
 void RosbotSystem::motor_state_cb(const std::shared_ptr<JointState> msg) {
   RCLCPP_DEBUG(node_->get_logger(), "Received motors response");
   received_motor_state_msg_ptr_.set(
       [&](auto &msg_ref) { msg_ref = std::move(msg); });
+}
+
+void RosbotSystem::check_feedback_age(
+    const std::shared_ptr<JointState> &motor_state) {
+  const auto now = std::chrono::steady_clock::now();
+  if (motor_state != last_motor_state_) {
+    last_motor_state_ = motor_state;
+    last_feedback_time_ = now;
+  }
+  const auto age = now - last_feedback_time_;
+  const bool stale = age > kFeedbackTimeout;
+  const bool changed = stale != feedback_stale_;
+  feedback_stale_ = stale;
+
+  if (stale) {
+    RCLCPP_ERROR_THROTTLE(
+        node_->get_logger(), *node_->get_clock(), 5000,
+        "No wheel feedback for %.1f s: reported wheel speeds and odometry are "
+        "out of date",
+        std::chrono::duration<double>(age).count());
+  } else if (changed) {
+    RCLCPP_INFO(node_->get_logger(), "Wheel feedback is back");
+  }
+
+  if (!changed && now - last_report_time_ < kDiagnosticsPeriod) {
+    return;
+  }
+  auto &status = diagnostics_msg_.status[0];
+  status.level = stale ? diagnostic_msgs::msg::DiagnosticStatus::ERROR
+                       : diagnostic_msgs::msg::DiagnosticStatus::OK;
+  status.message =
+      stale ? "No feedback from motors, wheel speeds are out of date" : "OK";
+  diagnostics_msg_.header.stamp = node_->now();
+  if (realtime_diagnostics_publisher_->try_publish(diagnostics_msg_)) {
+    last_report_time_ = now;
+  }
 }
 
 return_type RosbotSystem::read(const rclcpp::Time &, const rclcpp::Duration &) {
@@ -283,6 +340,8 @@ return_type RosbotSystem::read(const rclcpp::Time &, const rclcpp::Duration &) {
                  "Feedback message from motors wasn't received");
     return return_type::ERROR;
   }
+
+  check_feedback_age(motor_state);
 
   if (motor_state->position.size() < motor_state->name.size() ||
       motor_state->velocity.size() < motor_state->name.size()) {

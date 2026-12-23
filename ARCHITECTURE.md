@@ -102,6 +102,8 @@ How the repo is wired: packages, roles, integration points. Public topics → [R
 - Params: `connection_timeout_ms`, `connection_check_period_ms`. Defined in [common/ros2_control.urdf.xacro](rosbot_description/urdf/common/ros2_control.urdf.xacro).
 - `on_activate` waits for the first MCU message by calling `Subscription::take()` itself. It runs inside a controller_manager executor callback, so waiting for the executor to deliver the message deadlocks a single-threaded or events executor. Guard: [test_activation.cpp](rosbot_hardware_interfaces/test/test_activation.cpp).
 
+- `RosbotSystem::read()` keeps returning the last wheel state when `_motors/feedback` stops. After 0.5 s it logs an error and publishes ERROR on `diagnostics`; it does not deactivate the hardware or change the reported speeds.
+
 **This is the firmware ABI** — topic / payload changes require synchronized firmware update.
 
 ### `rosbot_joy` — joystick (drive only)
