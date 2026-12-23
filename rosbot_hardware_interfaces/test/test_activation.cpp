@@ -25,6 +25,7 @@
 #include <thread>
 #include <tuple>
 
+#include "diagnostic_msgs/msg/diagnostic_array.hpp"
 #include "hardware_interface/types/hardware_component_params.hpp"
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
 #include "lifecycle_msgs/msg/state.hpp"
@@ -172,6 +173,51 @@ TEST_F(ActivationWithoutSpinningExecutor, SystemFailsWithoutFeedback) {
   rosbot_hardware_interfaces::RosbotSystem system;
   EXPECT_EQ(InitAndActivate(system, SystemInfo(), executor_),
             CallbackReturn::ERROR);
+}
+
+TEST_F(ActivationWithoutSpinningExecutor, SystemReportsStaleFeedback) {
+  using diagnostic_msgs::msg::DiagnosticStatus;
+  using Feedback = FeedbackPublisher<sensor_msgs::msg::JointState>;
+  auto listener = std::make_shared<rclcpp::Node>("test_diagnostics_listener");
+  int level = -1;
+  auto sub =
+      listener->create_subscription<diagnostic_msgs::msg::DiagnosticArray>(
+          "diagnostics", 10,
+          [&](const diagnostic_msgs::msg::DiagnosticArray &msg) {
+            level = msg.status.at(0).level;
+          });
+  auto feedback =
+      std::make_unique<Feedback>("_motors/feedback", MotorFeedback());
+  rosbot_hardware_interfaces::RosbotSystem system;
+  ASSERT_EQ(InitAndActivate(system, SystemInfo(), executor_),
+            CallbackReturn::SUCCESS);
+
+  const auto read_until = [&](int wanted, std::chrono::milliseconds limit) {
+    const auto start = std::chrono::steady_clock::now();
+    while (level != wanted &&
+           std::chrono::steady_clock::now() - start < limit) {
+      executor_->spin_some();
+      EXPECT_EQ(system.read(rclcpp::Time(), rclcpp::Duration(0, 0)),
+                hardware_interface::return_type::OK);
+      rclcpp::spin_some(listener);
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    return std::chrono::steady_clock::now() - start;
+  };
+
+  read_until(DiagnosticStatus::OK, std::chrono::seconds(3));
+  EXPECT_EQ(level, DiagnosticStatus::OK);
+
+  feedback.reset();
+  const auto delay =
+      read_until(DiagnosticStatus::ERROR, std::chrono::seconds(3));
+  EXPECT_EQ(level, DiagnosticStatus::ERROR);
+  EXPECT_GT(delay, std::chrono::milliseconds(400));
+  EXPECT_LT(delay, std::chrono::milliseconds(1000));
+
+  feedback = std::make_unique<Feedback>("_motors/feedback", MotorFeedback());
+  read_until(DiagnosticStatus::OK, std::chrono::seconds(3));
+  EXPECT_EQ(level, DiagnosticStatus::OK);
 }
 
 TEST_F(ActivationWithoutSpinningExecutor, ImuActivatesOnFeedback) {
