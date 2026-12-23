@@ -106,7 +106,7 @@ How the repo is wired: packages, roles, integration points. Public topics → [R
 
 ### `rosbot_joy` — joystick (drive only)
 
-Config-only. `joy.yaml` starts standard `joy/joy_node` + `teleop_twist_joy/teleop_node` (mapped to `manual/cmd_vel` via the `joy_vel` arg — the top-priority arbitration input, so the pad beats nav2). Arm control (`joy2servo`) moved to `rosbot_moveit` in 2026-05-15. Pad layout: `.docs/gamepad_*.drawio.png`.
+Config-only, one `config/<robot_model>/config.yaml` per model (turbo speed follows the drive controller limit). `joy.yaml` starts standard `joy/joy_node` + `teleop_twist_joy/teleop_node` (mapped to `manual/cmd_vel` via the `joy_vel` arg — the top-priority arbitration input, so the pad beats nav2). Arm control (`joy2servo`) moved to `rosbot_moveit` in 2026-05-15. Pad layout: `.docs/gamepad_*.drawio.png`.
 
 ### `rosbot_localization` — EKF
 
