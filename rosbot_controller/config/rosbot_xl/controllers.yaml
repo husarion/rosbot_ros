@@ -74,8 +74,8 @@
       # Limits
       linear:
         x:
-          max_velocity: 1.0 # m/s
-          min_velocity: -1.0 # m/s
+          max_velocity: 0.8 # m/s
+          min_velocity: -0.8 # m/s
           max_acceleration: 1.0 # m/s^2
           max_deceleration: -1.0 # m/s^2
           max_acceleration_reverse: -1.0 # m/s^2
@@ -128,8 +128,8 @@
       # Limits
       linear:
         x:
-          max_velocity: 1.1 # m/s
-          min_velocity: -1.1 # m/s
+          max_velocity: 0.8 # m/s
+          min_velocity: -0.8 # m/s
           max_acceleration: 0.6 # m/s^2
           max_deceleration: -1.0 # m/s^2
           max_acceleration_reverse: -0.6 # m/s^2
@@ -137,8 +137,8 @@
           max_jerk: .nan # m/s^3
           min_jerk: .nan # m/s^3
         y:
-          max_velocity: 1.0 # m/s
-          min_velocity: -1.0 # m/s
+          max_velocity: 0.8 # m/s
+          min_velocity: -0.8 # m/s
           max_acceleration: 0.4 # m/s^2
           max_deceleration: -0.8 # m/s^2
           max_acceleration_reverse: -0.4 # m/s^2
