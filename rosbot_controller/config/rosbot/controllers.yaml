@@ -52,12 +52,12 @@
       publish_limited_velocity: false
 
       # Limits
-      # Hardware maximum: about 1.2 m/s driving straight. The firmware clamps wheels to 30 rad/s,
-      # the motor no-load speed (285 RPM at 12 V); less under load or on a low battery.
+      # Hardware maximum: about 1.1 m/s driving straight, less on a low battery. The firmware clamps
+      # wheels to 30 rad/s, the motor no-load speed (285 RPM at 12 V), not reachable under load.
       linear:
         x:
-          max_velocity: 0.8 # m/s
-          min_velocity: -0.8 # m/s
+          max_velocity: 1.0 # m/s
+          min_velocity: -1.0 # m/s
           max_acceleration: 1.2 # m/s^2
           max_deceleration: -2.0 # m/s^2
           max_acceleration_reverse: -1.2 # m/s^2
@@ -107,12 +107,12 @@
       publish_limited_velocity: false
 
       # Limits
-      # Hardware maximum: about 1.4 m/s along one axis. The firmware clamps wheels to 30 rad/s,
-      # the motor no-load speed (285 RPM at 12 V); less under load or on a low battery.
+      # Hardware maximum: about 1.2 m/s along one axis, less on a low battery. The firmware clamps
+      # wheels to 30 rad/s, the motor no-load speed (285 RPM at 12 V), not reachable under load.
       linear:
         x:
-          max_velocity: 0.8 # m/s
-          min_velocity: -0.8 # m/s
+          max_velocity: 1.0 # m/s
+          min_velocity: -1.0 # m/s
           max_acceleration: 0.75 # m/s^2
           max_deceleration: -0.75 # m/s^2
           max_acceleration_reverse: -0.75 # m/s^2
@@ -120,8 +120,8 @@
           max_jerk: .nan # m/s^3
           min_jerk: .nan # m/s^3
         y:
-          max_velocity: 0.8 # m/s
-          min_velocity: -0.8 # m/s
+          max_velocity: 1.0 # m/s
+          min_velocity: -1.0 # m/s
           max_acceleration: 0.75 # m/s^2
           max_deceleration: -0.75 # m/s^2
           max_acceleration_reverse: -0.75 # m/s^2

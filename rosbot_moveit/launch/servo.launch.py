@@ -68,7 +68,7 @@ def _launch_setup(context):
             "'",
         ]
     )
-    joy_config = PathJoinSubstitution([pkg_config_dir, "config", "config.yaml"])
+    joy_config = PathJoinSubstitution([pkg_config_dir, "config", "rosbot_xl", "config.yaml"])
 
     moveit_config = _apply_config_dir_overrides(
         MoveItConfigsBuilder("rosbot_xl", package_name="rosbot_moveit"), config_dir

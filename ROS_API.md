@@ -10,7 +10,7 @@ After running the ROSbot XL Manipulation Package, you should be able to control 
 
 ![gamepad_rosbot](.docs/gamepad_rosbot.drawio.png)
 
-Drive controls are defined in [`rosbot_joy/config/config.yaml`](rosbot_joy/config/config.yaml) and published to `manual/cmd_vel`, the highest-priority input of [velocity command arbitration](#velocity-command-arbitration) — a held gamepad always overrides navigation. The manipulator gamepad mappings (XL only) are hardcoded in [`rosbot_moveit/src/joy2servo.cpp`](rosbot_moveit/src/joy2servo.cpp).
+Drive controls are defined in `rosbot_joy/config/<robot_model>/config.yaml` ([ROSbot](rosbot_joy/config/rosbot/config.yaml), [ROSbot XL](rosbot_joy/config/rosbot_xl/config.yaml)) and published to `manual/cmd_vel`, the highest-priority input of [velocity command arbitration](#velocity-command-arbitration) — a held gamepad always overrides navigation. The manipulator gamepad mappings (XL only) are hardcoded in [`rosbot_moveit/src/joy2servo.cpp`](rosbot_moveit/src/joy2servo.cpp).
 
 ## ROS API
 

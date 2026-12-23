@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Gamepad speeds must stay within the drive controller limits of both models."""
+"""Gamepad speeds must stay within the drive controller limits of the same model."""
 
 import os
 
@@ -21,8 +21,8 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 
 
-def _load(package, *path):
-    path = os.path.join(get_package_share_directory(package), "config", *path)
+def _load(package, model, name):
+    path = os.path.join(get_package_share_directory(package), "config", model, name)
     with open(path) as f:
         return yaml.safe_load(f)["/**"]
 
@@ -36,7 +36,7 @@ def test_joy_scales_within_controller_limits(model, controller, axes):
     # A scale above the limit leaves a dead zone at the end of the stick travel.
     limits = _load("rosbot_controller", model, "controllers.yaml")[controller]
     limits = limits["ros__parameters"]["linear"]
-    joy = _load("rosbot_joy", "config.yaml")["joy2twist"]["ros__parameters"]
+    joy = _load("rosbot_joy", model, "config.yaml")["joy2twist"]["ros__parameters"]
     for scale in ("scale_linear", "scale_linear_turbo"):
         for axis in axes:
             assert joy[scale][axis] <= limits[axis]["max_velocity"], f"{scale}.{axis}"
