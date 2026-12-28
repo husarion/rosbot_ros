@@ -21,9 +21,11 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 
 
-@pytest.fixture(scope="module")
-def joy_config():
-    path = os.path.join(get_package_share_directory("rosbot_joy"), "config", "config.yaml")
+@pytest.fixture(scope="module", params=["rosbot", "rosbot_xl"])
+def joy_config(request):
+    path = os.path.join(
+        get_package_share_directory("rosbot_joy"), "config", request.param, "config.yaml"
+    )
     assert os.path.isfile(path), f"Missing {path}"
     with open(path) as f:
         return yaml.safe_load(f)["/**"]

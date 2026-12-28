@@ -16,5 +16,5 @@ components:
 
   - type: oak_1_lite
     parent_link: camera_mount_link
-    xyz: -0.015 0.0 0.024
+    xyz: -0.0073 0.0 0.0012
     rpy: 0.0 -1.57 0.0

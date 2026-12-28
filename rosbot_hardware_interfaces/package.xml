@@ -13,6 +13,7 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
+  <depend>diagnostic_msgs</depend>
   <depend>diff_drive_controller</depend>
   <depend>hardware_interface</depend>
   <depend>imu_sensor_broadcaster</depend>

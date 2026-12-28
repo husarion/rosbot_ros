@@ -15,7 +15,9 @@
 #include "rosbot_hardware_interfaces/rosbot_system.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "rclcpp/logging.hpp"
@@ -24,6 +26,13 @@
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
 
 namespace rosbot_hardware_interfaces {
+namespace {
+// Above the MCU command timeout (300 ms) and well above the worst gap measured
+// on that link under full CPU load (78 ms, commands direction).
+constexpr std::chrono::milliseconds kFeedbackTimeout{500};
+constexpr std::chrono::seconds kDiagnosticsPeriod{1};
+} // namespace
+
 CallbackReturn RosbotSystem::on_init(
     const hardware_interface::HardwareComponentInterfaceParams &params) {
   RCLCPP_INFO(rclcpp::get_logger("RosbotSystem"), "Initializing");
@@ -167,12 +176,46 @@ CallbackReturn RosbotSystem::on_activate(const rclcpp_lifecycle::State &) {
     x.second = 0.0;
   }
 
+  pos_state_handles_.clear();
+  vel_state_handles_.clear();
+  eff_state_handles_.clear();
+  vel_command_handles_.clear();
+  for (const auto &joint : info_.joints) {
+    const auto &name = joint.name;
+    pos_state_handles_[name] = get_state_interface_handle(
+        name + "/" + hardware_interface::HW_IF_POSITION);
+    vel_state_handles_[name] = get_state_interface_handle(
+        name + "/" + hardware_interface::HW_IF_VELOCITY);
+    std::ignore = set_state(pos_state_handles_[name], 0.0, true);
+    std::ignore = set_state(vel_state_handles_[name], 0.0, true);
+    if (eff_state_.count(name)) {
+      eff_state_handles_[name] = get_state_interface_handle(
+          name + "/" + hardware_interface::HW_IF_EFFORT);
+      std::ignore = set_state(eff_state_handles_[name], 0.0, true);
+    }
+    vel_command_handles_[name] = get_command_interface_handle(
+        name + "/" + hardware_interface::HW_IF_VELOCITY);
+    std::ignore = set_command(vel_command_handles_[name], 0.0, true);
+  }
+
   motor_command_publisher_ = node_->create_publisher<Float32MultiArray>(
       "_motors/cmd", rclcpp::SensorDataQoS());
   realtime_motor_command_publisher_ =
       std::make_shared<realtime_tools::RealtimePublisher<Float32MultiArray>>(
           motor_command_publisher_);
   motor_command_msg_.data.assign(velocity_command_joint_order_.size(), 0.0f);
+
+  diagnostics_publisher_ =
+      node_->create_publisher<DiagnosticArray>("diagnostics", 10);
+  realtime_diagnostics_publisher_ =
+      std::make_shared<realtime_tools::RealtimePublisher<DiagnosticArray>>(
+          diagnostics_publisher_);
+  diagnostics_msg_.status.resize(1);
+  diagnostics_msg_.status[0].name = "rosbot_system: Wheel feedback";
+  diagnostics_msg_.status[0].hardware_id = "rosbot_system";
+  last_motor_state_.reset();
+  last_report_time_ = {};
+  feedback_stale_ = false;
 
   motor_state_subscriber_ = node_->create_subscription<JointState>(
       "_motors/feedback", rclcpp::SensorDataQoS(),
@@ -235,46 +278,54 @@ CallbackReturn RosbotSystem::on_error(const rclcpp_lifecycle::State &) {
   return CallbackReturn::SUCCESS;
 }
 
-std::vector<StateInterface> RosbotSystem::export_state_interfaces() {
-  std::vector<StateInterface> state_interfaces;
-  for (auto i = 0u; i < info_.joints.size(); i++) {
-    state_interfaces.emplace_back(
-        StateInterface(info_.joints[i].name, hardware_interface::HW_IF_POSITION,
-                       &pos_state_[info_.joints[i].name]));
-    state_interfaces.emplace_back(
-        StateInterface(info_.joints[i].name, hardware_interface::HW_IF_VELOCITY,
-                       &vel_state_[info_.joints[i].name]));
-    if (eff_state_.count(info_.joints[i].name)) {
-      state_interfaces.emplace_back(
-          StateInterface(info_.joints[i].name, hardware_interface::HW_IF_EFFORT,
-                         &eff_state_[info_.joints[i].name]));
-    }
-  }
-
-  return state_interfaces;
-}
-
-std::vector<CommandInterface> RosbotSystem::export_command_interfaces() {
-  std::vector<CommandInterface> command_interfaces;
-  for (auto i = 0u; i < info_.joints.size(); i++) {
-    command_interfaces.emplace_back(hardware_interface::CommandInterface(
-        info_.joints[i].name, hardware_interface::HW_IF_VELOCITY,
-        &vel_commands_[info_.joints[i].name]));
-  }
-
-  return command_interfaces;
-}
-
 void RosbotSystem::cleanup_node() {
   motor_state_subscriber_.reset();
   realtime_motor_command_publisher_.reset();
   motor_command_publisher_.reset();
+  realtime_diagnostics_publisher_.reset();
+  diagnostics_publisher_.reset();
 }
 
 void RosbotSystem::motor_state_cb(const std::shared_ptr<JointState> msg) {
   RCLCPP_DEBUG(node_->get_logger(), "Received motors response");
   received_motor_state_msg_ptr_.set(
       [&](auto &msg_ref) { msg_ref = std::move(msg); });
+}
+
+void RosbotSystem::check_feedback_age(
+    const std::shared_ptr<JointState> &motor_state) {
+  const auto now = std::chrono::steady_clock::now();
+  if (motor_state != last_motor_state_) {
+    last_motor_state_ = motor_state;
+    last_feedback_time_ = now;
+  }
+  const auto age = now - last_feedback_time_;
+  const bool stale = age > kFeedbackTimeout;
+  const bool changed = stale != feedback_stale_;
+  feedback_stale_ = stale;
+
+  if (stale) {
+    RCLCPP_ERROR_THROTTLE(
+        node_->get_logger(), *node_->get_clock(), 5000,
+        "No wheel feedback for %.1f s: reported wheel speeds and odometry are "
+        "out of date",
+        std::chrono::duration<double>(age).count());
+  } else if (changed) {
+    RCLCPP_INFO(node_->get_logger(), "Wheel feedback is back");
+  }
+
+  if (!changed && now - last_report_time_ < kDiagnosticsPeriod) {
+    return;
+  }
+  auto &status = diagnostics_msg_.status[0];
+  status.level = stale ? diagnostic_msgs::msg::DiagnosticStatus::ERROR
+                       : diagnostic_msgs::msg::DiagnosticStatus::OK;
+  status.message =
+      stale ? "No feedback from motors, wheel speeds are out of date" : "OK";
+  diagnostics_msg_.header.stamp = node_->now();
+  if (realtime_diagnostics_publisher_->try_publish(diagnostics_msg_)) {
+    last_report_time_ = now;
+  }
 }
 
 return_type RosbotSystem::read(const rclcpp::Time &, const rclcpp::Duration &) {
@@ -289,6 +340,8 @@ return_type RosbotSystem::read(const rclcpp::Time &, const rclcpp::Duration &) {
                  "Feedback message from motors wasn't received");
     return return_type::ERROR;
   }
+
+  check_feedback_age(motor_state);
 
   if (motor_state->position.size() < motor_state->name.size() ||
       motor_state->velocity.size() < motor_state->name.size()) {
@@ -309,12 +362,16 @@ return_type RosbotSystem::read(const rclcpp::Time &, const rclcpp::Duration &) {
       return return_type::ERROR;
     }
 
-    pos_state_[motor_state->name[i]] = motor_state->position[i];
-    vel_state_[motor_state->name[i]] = motor_state->velocity[i];
+    const auto &name = motor_state->name[i];
+    pos_state_[name] = motor_state->position[i];
+    vel_state_[name] = motor_state->velocity[i];
+    std::ignore = set_state(pos_state_handles_[name], pos_state_[name], true);
+    std::ignore = set_state(vel_state_handles_[name], vel_state_[name], true);
 
-    auto eff_it = eff_state_.find(motor_state->name[i]);
+    auto eff_it = eff_state_.find(name);
     if (eff_it != eff_state_.end() && i < motor_state->effort.size()) {
       eff_it->second = motor_state->effort[i];
+      std::ignore = set_state(eff_state_handles_[name], eff_it->second, true);
     }
 
     RCLCPP_DEBUG(rclcpp::get_logger("RosbotSystem"),
@@ -331,8 +388,17 @@ return_type RosbotSystem::write(const rclcpp::Time &,
                "Wrtiting motors cmd message");
 
   for (std::size_t i = 0; i < velocity_command_joint_order_.size(); ++i) {
-    motor_command_msg_.data[i] =
-        vel_commands_[velocity_command_joint_order_[i]];
+    const auto &name = velocity_command_joint_order_[i];
+    double command = 0.0;
+    // Interfaces exported from the URDF start as NaN until a controller
+    // writes them; never forward that to the motors.
+    if (get_command(vel_command_handles_[name], command, true) &&
+        std::isfinite(command)) {
+      vel_commands_[name] = command;
+    } else {
+      vel_commands_[name] = 0.0;
+    }
+    motor_command_msg_.data[i] = vel_commands_[name];
   }
 
   realtime_motor_command_publisher_->try_publish(motor_command_msg_);

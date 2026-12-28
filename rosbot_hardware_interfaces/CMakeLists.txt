@@ -12,6 +12,7 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(diagnostic_msgs REQUIRED)
 find_package(hardware_interface REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(pluginlib REQUIRED)
@@ -25,6 +26,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 target_link_libraries(
   ${PROJECT_NAME}
+  diagnostic_msgs::diagnostic_msgs
   hardware_interface::hardware_interface
   realtime_tools::realtime_tools
   rclcpp_lifecycle::rclcpp_lifecycle
@@ -52,8 +54,8 @@ ament_export_include_directories(include)
 
 ament_export_libraries(${PROJECT_NAME})
 
-ament_export_dependencies(hardware_interface realtime_tools rclcpp_lifecycle
-                          rclcpp std_msgs)
+ament_export_dependencies(diagnostic_msgs hardware_interface realtime_tools
+                          rclcpp_lifecycle rclcpp std_msgs)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
