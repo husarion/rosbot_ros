@@ -54,9 +54,7 @@ Priorities and the 0.2 s timeout live in
 
 ### LED animations
 
-ROSbot XL only. The 18-LED strip around the body shows who is driving, in the
-same visual language as the Husarion UGV (Panther, Lynx) lights: dim white at
-the front and dim red at the rear, with a moving pattern on top. The
+ROSbot XL only. The light strips at the front and rear show who is driving. The
 `animation_publisher` node picks the state from `twist_mux_controller/source`
 and publishes it on `led_strip`; when the driver publishes nothing the firmware
 falls back to its own animations.
