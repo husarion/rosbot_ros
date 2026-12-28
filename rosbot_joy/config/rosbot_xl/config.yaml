@@ -12,7 +12,7 @@
         x: 1
         y: 0
       scale_linear:
-        x: 0.7
+        x: 0.5
         y: 0.5
       scale_linear_turbo:
         x: 0.8
