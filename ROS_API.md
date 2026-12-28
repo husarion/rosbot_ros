@@ -64,15 +64,15 @@ falls back to its own animations.
 The previews show the strip from above, the arrow points to the front of the
 robot.
 
-| Preview | State | Animation | Shown when | Look | Rendered by |
-| --- | --- | --- | --- | --- | --- |
-| ![standby](.docs/led_strip/standby.gif) | STANDBY | `standby` | Nobody drives: source `not_published` (no input within 0.2 s). | Dim white front, dim red rear. A soft bright pulse runs from the front and rear centres to the sides in 2 s, then rests for 1 s. | driver |
-| ![manual action](.docs/led_strip/manual_action.gif) | MANUAL_ACTION | `manual_action` | A human drives: source `manual` (gamepad, keyboard teleop, Cockpit), or `unknown` (plain `cmd_vel`, which is reported only while it is moving the robot). | Dim white front, dim red rear. The two centre LEDs at the front brighten to white and the two at the rear to red, then fade while the glow spreads sideways; one pulse every 0.76 s. | driver |
-| ![autonomous action](.docs/led_strip/autonomous_action.gif) | AUTONOMOUS_ACTION | `autonomous_action` | nav2 drives: source `autonomous`. | As MANUAL_ACTION, but both pulses are cyan. | driver |
-| ![firmware idle](.docs/led_strip/firmware_idle.gif) | Firmware idle | – | No frame from the driver for 1 s and the robot stands still. | Fills from the front centre to the rear, alternating white and red every 3 s. | firmware |
-| ![firmware moving](.docs/led_strip/firmware_moving.gif) | Firmware MOVING | – | No frame from the driver for 1 s while a wheel is commanded or turns faster than 0.5 rad/s (held for 1 s after the wheels stop). Firmware newer than v2.5.0. | As AUTONOMOUS_ACTION, but both pulses are orange (255, 80, 0). | firmware |
-| ![rainbow](.docs/led_strip/rainbow.gif) | – | `rainbow` | Only when selected by hand. | Rainbow colours run around the robot. | driver |
-| – | – | `turn_off` | Only when selected by hand. | Strip dark, also while driving. | driver |
+| State | Preview&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Shown when, look |
+| --- | --- | --- |
+| **Standby** <br/> `standby` | ![standby](.docs/led_strip/standby.gif) | Nobody drives: source `not_published` (no input within 0.2 s). <br/> Dim white front, dim red rear. A soft bright pulse runs from the front and rear centres to the sides in 2 s, then rests for 1 s. |
+| **Manual** <br/> `manual_action` | ![manual action](.docs/led_strip/manual_action.gif) | A human drives: source `manual` (gamepad, keyboard teleop, Cockpit), or `unknown` (plain `cmd_vel`, which is reported only while it is moving the robot). <br/> The two centre LEDs brighten to white at the front and to red at the rear, then fade while the glow spreads sideways; one pulse every 0.76 s. |
+| **Autonomous** <br/> `autonomous_action` | ![autonomous action](.docs/led_strip/autonomous_action.gif) | nav2 drives: source `autonomous`. <br/> As manual, but both pulses are cyan. |
+| **Firmware idle** | ![firmware idle](.docs/led_strip/firmware_idle.gif) | No frame from the driver for 1 s and the robot stands still. <br/> Fills from the front centre to the rear, alternating white and red every 3 s. |
+| **Firmware moving** | ![firmware moving](.docs/led_strip/firmware_moving.gif) | No frame from the driver for 1 s while a wheel is commanded or turns faster than 0.5 rad/s (held for 1 s after the wheels stop). Firmware newer than v2.5.0. <br/> As manual, but both pulses are orange (255, 80, 0). |
+| **Rainbow** <br/> `rainbow` | ![rainbow](.docs/led_strip/rainbow.gif) | Only when selected by hand. <br/> Rainbow colours run around the robot. |
+| **Off** <br/> `turn_off` | – | Only when selected by hand. <br/> Strip dark, also while driving. |
 
 The driver stops publishing when `led_strip/enable` is called with `false`,
 with the `led_strip:=False` launch arg, when `current_animation` is `none` with
