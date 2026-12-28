@@ -61,13 +61,18 @@ the front and dim red at the rear, with a moving pattern on top. The
 and publishes it on `led_strip`; when the driver publishes nothing the firmware
 falls back to its own animations.
 
-| State | Animation | Shown when | Look | Rendered by |
-| --- | --- | --- | --- | --- |
-| STANDBY | `standby` | Nobody drives: source `not_published` (no input within 0.2 s). | Dim white front, dim red rear. A soft bright pulse runs from the front and rear centres to the sides in 2 s, then rests for 1 s. | driver |
-| MANUAL_ACTION | `manual_action` | A human drives: source `manual` (gamepad, keyboard teleop, Cockpit), or `unknown` (plain `cmd_vel`, which is reported only while it is moving the robot). | Dim white front, dim red rear. The two centre LEDs at the front brighten to white and the two at the rear to red, then fade while the glow spreads sideways; one pulse every 0.76 s. | driver |
-| AUTONOMOUS_ACTION | `autonomous_action` | nav2 drives: source `autonomous`. | As MANUAL_ACTION, but both pulses are cyan. | driver |
-| Firmware idle | – | No frame from the driver for 1 s and the robot stands still. | Expands from the centre outward, fading between colours. | firmware |
-| Firmware MOVING | – | No frame from the driver for 1 s while a wheel is commanded or turns faster than 0.5 rad/s (held for 1 s after the wheels stop). Firmware newer than v2.5.0. | As AUTONOMOUS_ACTION, but both pulses are orange (255, 80, 0). | firmware |
+The previews show the strip from above, the arrow points to the front of the
+robot.
+
+| Preview | State | Animation | Shown when | Look | Rendered by |
+| --- | --- | --- | --- | --- | --- |
+| ![standby](.docs/led_strip/standby.gif) | STANDBY | `standby` | Nobody drives: source `not_published` (no input within 0.2 s). | Dim white front, dim red rear. A soft bright pulse runs from the front and rear centres to the sides in 2 s, then rests for 1 s. | driver |
+| ![manual action](.docs/led_strip/manual_action.gif) | MANUAL_ACTION | `manual_action` | A human drives: source `manual` (gamepad, keyboard teleop, Cockpit), or `unknown` (plain `cmd_vel`, which is reported only while it is moving the robot). | Dim white front, dim red rear. The two centre LEDs at the front brighten to white and the two at the rear to red, then fade while the glow spreads sideways; one pulse every 0.76 s. | driver |
+| ![autonomous action](.docs/led_strip/autonomous_action.gif) | AUTONOMOUS_ACTION | `autonomous_action` | nav2 drives: source `autonomous`. | As MANUAL_ACTION, but both pulses are cyan. | driver |
+| ![firmware idle](.docs/led_strip/firmware_idle.gif) | Firmware idle | – | No frame from the driver for 1 s and the robot stands still. | Fills from the front centre to the rear, alternating white and red every 3 s. | firmware |
+| ![firmware moving](.docs/led_strip/firmware_moving.gif) | Firmware MOVING | – | No frame from the driver for 1 s while a wheel is commanded or turns faster than 0.5 rad/s (held for 1 s after the wheels stop). Firmware newer than v2.5.0. | As AUTONOMOUS_ACTION, but both pulses are orange (255, 80, 0). | firmware |
+| ![rainbow](.docs/led_strip/rainbow.gif) | – | `rainbow` | Only when selected by hand. | Rainbow colours run around the robot. | driver |
+| – | – | `turn_off` | Only when selected by hand. | Strip dark, also while driving. | driver |
 
 The driver stops publishing when `led_strip/enable` is called with `false`,
 with the `led_strip:=False` launch arg, when `current_animation` is `none` with
@@ -79,8 +84,9 @@ Which animation each state plays is set by the `standby_animation`,
 `rosbot_utils/config/rosbot_xl/config.yaml`. Set `follow_cmd_vel_source: false`
 there to stop following the source and pick an animation by hand with
 `ros2 param set /<namespace>/animation_publisher current_animation <name>`
-(`rainbow` and `turn_off` are also shipped; your own PNGs go in
-`<config_dir>/rosbot_utils/animations`).
+(your own PNGs go in `<config_dir>/rosbot_utils/animations`). An animation from
+the driver always wins over the firmware ones, so a dark or still one also hides
+that the robot is moving.
 
 The names used before the UGV-style states still work: `ready` is an alias of
 `standby` and `navigation` of `autonomous_action`, and the old
