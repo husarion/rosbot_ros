@@ -63,13 +63,13 @@ Front of the robot on the left, rear on the right:
 
 | State | Preview&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Shown when |
 | --- | --- | --- |
-| **Standby** <br/> `standby` | ![standby](.docs/led_strip/standby.webp) | Nobody drives. |
-| **Manual** <br/> `manual_action` | ![manual action](.docs/led_strip/manual_action.webp) | Gamepad, keyboard teleop, Cockpit or plain `cmd_vel`. |
-| **Autonomous** <br/> `autonomous_action` | ![autonomous action](.docs/led_strip/autonomous_action.webp) | nav2 drives. |
+| **Standby** | ![standby](.docs/led_strip/standby.webp) | Nobody drives. |
+| **Manual** | ![manual](.docs/led_strip/manual_action.webp) | Gamepad, keyboard teleop, Cockpit or plain cmd_vel. |
+| **Autonomous** | ![autonomous](.docs/led_strip/autonomous_action.webp) | nav2 drives. |
 | **Firmware idle** | ![firmware idle](.docs/led_strip/firmware_idle.webp) | No frame from the driver for 1 s, robot stands still. |
-| **Firmware moving** | ![firmware moving](.docs/led_strip/firmware_moving.webp) | No frame from the driver for 1 s, wheels move. Firmware newer than v2.5.0. |
-| **Rainbow** <br/> `rainbow` | ![rainbow](.docs/led_strip/rainbow.webp) | Selected by hand. |
-| **Off** <br/> `turn_off` | ![off](.docs/led_strip/turn_off.webp) | Selected by hand. |
+| **Firmware moving** | ![firmware moving](.docs/led_strip/firmware_moving.webp) | No frame from the driver for 1 s, wheels move. |
+| **Rainbow** | ![rainbow](.docs/led_strip/rainbow.webp) | Selected by hand. |
+| **Off** | ![off](.docs/led_strip/turn_off.webp) | Selected by hand. |
 
 The driver stops publishing when `led_strip/enable` is called with `false`,
 with the `led_strip:=False` launch arg, when `current_animation` is `none` with
@@ -81,8 +81,9 @@ Which animation each state plays is set by the `standby_animation`,
 `rosbot_utils/config/rosbot_xl/config.yaml`. Set `follow_cmd_vel_source: false`
 there to stop following the source and pick an animation by hand with
 `ros2 param set /<namespace>/animation_publisher current_animation <name>`
-(your own PNGs go in `<config_dir>/rosbot_utils/animations`). An animation from
-the driver always wins over the firmware ones, so a dark or still one also hides
+(`standby`, `manual_action`, `autonomous_action`, `rainbow`, `turn_off`; your own
+PNGs go in `<config_dir>/rosbot_utils/animations`). An animation from the driver
+always wins over the firmware ones, so a dark or still one also hides
 that the robot is moving.
 
 The names used before the UGV-style states still work: `ready` is an alias of
@@ -170,7 +171,7 @@ There are also additional topics related with the ROSbot firmware. For more info
 | 🤖  | 🖥️  | SERVICE                | DESCRIPTION                                                                                                                                                                |
 | --- | --- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ✅  | ❌  | **`husarion_asset_server/get_asset`** | Resolves a `package://PKG/REL` URI to bytes (ranged fetch) for the description packages `husarion_asset_server` owns. <br /> *[husarion_asset_msgs/srv/GetAsset]* |
-| ✅  | ❌  | **`led_strip/enable`** | ROSbot XL only. Enables (`data: true`) or disables (`data: false`) the LED strip animation. While disabled the `animation_publisher` node neither computes nor publishes the `led_strip` image, and the firmware animation shows instead (idle, or orange MOVING while the wheels move with firmware newer than v2.5.0). The `current_animation` parameter is remembered across the gate, so enabling resumes whatever was selected. <br /> *[std_srvs/SetBool]* |
+| ✅  | ❌  | **`led_strip/enable`** | ROSbot XL only. Enables (`data: true`) or disables (`data: false`) the LED strip animation. While disabled the `animation_publisher` node neither computes nor publishes the `led_strip` image, and the firmware animation shows instead (idle, or orange MOVING while the wheels move). The `current_animation` parameter is remembered across the gate, so enabling resumes whatever was selected. <br /> *[std_srvs/SetBool]* |
 
 ## Packages
 
