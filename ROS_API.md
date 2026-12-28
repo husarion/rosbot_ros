@@ -47,12 +47,50 @@ back automatically — no button, no mode switch. Plain `cmd_vel` still works,
 it is just the lowest priority now.
 
 `twist_mux_controller/source` tells you who is driving. On ROSbot XL the LED
-strip follows it: `autonomous` plays the `navigation` animation, everything
-else plays `ready` (turn this off with `follow_cmd_vel_source: false` in
-`rosbot_utils/config/<robot_model>/config.yaml`).
+strip follows it, see [LED animations](#led-animations).
 
 Priorities and the 0.2 s timeout live in
 [`rosbot_controller/config/<model>/controllers.yaml`](rosbot_controller/config/).
+
+### LED animations
+
+ROSbot XL only. The light strips at the front and rear show who is driving. The
+`animation_publisher` node picks the state from `twist_mux_controller/source`
+and publishes it on `led_strip`; when the driver publishes nothing the firmware
+falls back to its own animations.
+
+Front of the robot on the left, rear on the right:
+
+| State | Preview&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Shown when |
+| --- | --- | --- |
+| **Standby** | ![standby](.docs/led_strip/standby.webp) | Nobody drives. |
+| **Manual** | ![manual](.docs/led_strip/manual_action.webp) | Gamepad, keyboard teleop, Cockpit or plain cmd_vel. |
+| **Autonomous** | ![autonomous](.docs/led_strip/autonomous_action.webp) | nav2 drives. |
+| **Firmware idle** | ![firmware idle](.docs/led_strip/firmware_idle.webp) | No frame from the driver for 1 s, robot stands still. |
+| **Firmware moving** | ![firmware moving](.docs/led_strip/firmware_moving.webp) | No frame from the driver for 1 s, wheels move. |
+| **Rainbow** | ![rainbow](.docs/led_strip/rainbow.webp) | Selected by hand. |
+| **Off** | ![off](.docs/led_strip/turn_off.webp) | Selected by hand. |
+
+The driver stops publishing when `led_strip/enable` is called with `false`,
+with the `led_strip:=False` launch arg, when `current_animation` is `none` with
+`follow_cmd_vel_source: false` (in follow mode the next source change replaces
+`none`), or when the driver is not running.
+
+Which animation each state plays is set by the `standby_animation`,
+`manual_action_animation` and `autonomous_action_animation` parameters in
+`rosbot_utils/config/rosbot_xl/config.yaml`. Set `follow_cmd_vel_source: false`
+there to stop following the source and pick an animation by hand with
+`ros2 param set /<namespace>/animation_publisher current_animation <name>`
+(`standby`, `manual_action`, `autonomous_action`, `rainbow`, `turn_off`; your own
+PNGs go in `<config_dir>/rosbot_utils/animations`). An animation from the driver
+always wins over the firmware ones, so a dark or still one also hides
+that the robot is moving.
+
+The names used before the UGV-style states still work: `ready` is an alias of
+`standby` and `navigation` of `autonomous_action`, and the old
+`ready_animation` / `navigation_animation` parameters are still read when the
+new ones are not set (`ready_animation` now sets only STANDBY, not
+MANUAL_ACTION).
 
 ### Available Nodes
 
@@ -133,7 +171,7 @@ There are also additional topics related with the ROSbot firmware. For more info
 | 🤖  | 🖥️  | SERVICE                | DESCRIPTION                                                                                                                                                                |
 | --- | --- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ✅  | ❌  | **`husarion_asset_server/get_asset`** | Resolves a `package://PKG/REL` URI to bytes (ranged fetch) for the description packages `husarion_asset_server` owns. <br /> *[husarion_asset_msgs/srv/GetAsset]* |
-| ✅  | ❌  | **`led_strip/enable`** | ROSbot XL only. Enables (`data: true`) or disables (`data: false`) the LED strip animation. While disabled the `animation_publisher` node neither computes nor publishes the `led_strip` image, and the firmware idle animation shows instead. The `current_animation` parameter is remembered across the gate, so enabling resumes whatever was selected. <br /> *[std_srvs/SetBool]* |
+| ✅  | ❌  | **`led_strip/enable`** | ROSbot XL only. Enables (`data: true`) or disables (`data: false`) the LED strip animation. While disabled the `animation_publisher` node neither computes nor publishes the `led_strip` image, and the firmware animation shows instead (idle, or orange MOVING while the wheels move). The `current_animation` parameter is remembered across the gate, so enabling resumes whatever was selected. <br /> *[std_srvs/SetBool]* |
 
 ## Packages
 

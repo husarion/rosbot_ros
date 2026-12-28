@@ -1,3 +1,5 @@
 ---
+# Alias of standby (pre-2026-12 name, still seeded by the snap). Keep both
+# PNGs byte-identical.
 frequency: 25.0
 brightness: 1.0

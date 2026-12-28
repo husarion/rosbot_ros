@@ -1,0 +1,5 @@
+---
+# STANDBY: nobody drives. Dim white front / red rear; a soft bright pulse runs from
+# each centre to the sides in 2 s, then 1 s of rest.
+frequency: 25.0
+brightness: 1.0

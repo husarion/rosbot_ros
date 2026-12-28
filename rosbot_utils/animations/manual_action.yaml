@@ -1,0 +1,5 @@
+---
+# MANUAL_ACTION: a human drives. Dim white front / red rear; the two centre
+# LEDs of each segment pulse white / red every 0.76 s, glow spreading sideways.
+frequency: 25.0
+brightness: 1.0

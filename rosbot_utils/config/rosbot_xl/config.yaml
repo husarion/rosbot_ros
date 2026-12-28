@@ -13,5 +13,6 @@
       # twist_mux_controller/source. Set follow_cmd_vel_source to false to drive
       # the strip by hand with `ros2 param set … current_animation <name>`.
       follow_cmd_vel_source: true
-      navigation_animation: navigation
-      ready_animation: ready
+      standby_animation: standby  # nobody drives
+      manual_action_animation: manual_action  # manual/cmd_vel or plain cmd_vel
+      autonomous_action_animation: autonomous_action  # autonomous/cmd_vel (nav2)
