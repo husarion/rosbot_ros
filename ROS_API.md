@@ -46,6 +46,11 @@ So grabbing the gamepad overrides navigation, and letting go hands control
 back automatically — no button, no mode switch. Plain `cmd_vel` still works,
 it is just the lowest priority now.
 
+After the driver starts, a source that is already sending is ignored until it
+sends a zero velocity or stays silent for 5 s. The robot therefore stays still
+when it restarts while someone holds the gamepad stick; the driver log names the
+ignored source. A new command later than 5 s after start works at once.
+
 `twist_mux_controller/source` tells you who is driving. On ROSbot XL the LED
 strip follows it, see [LED animations](#led-animations).
 
