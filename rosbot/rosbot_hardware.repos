@@ -6,7 +6,7 @@ repositories:
   husarion_components_description:
     type: git
     url: https://github.com/husarion/husarion_components_description.git
-    version: bfe264cbf469b6d190bd084d7a48f9ceb1e6f6d9
+    version: 6855ff2d8a9c412a7be3da55975071aa38702d07
   # Pin needs the twist_mux_controller `drive_controller` parameter: an older
   # revision leaves the mux unable to claim the drive controller's reference
   # interfaces and controller activation fails. Move it back only together with
@@ -18,7 +18,7 @@ repositories:
   rosbot-firmware:
     type: git
     url: https://github.com/husarion/rosbot-firmware.git
-    version: 3c84477ac1351c967221e3b7a3aeaf40fbf19850
+    version: 89b9ad7af7ce1c5e231c9599edc07673d538c2a2
   tf_namespace_bridge:
     type: git
     url: https://github.com/husarion/tf_namespace_bridge
