@@ -18,7 +18,7 @@ repositories:
   rosbot-firmware:
     type: git
     url: https://github.com/husarion/rosbot-firmware.git
-    version: 89b9ad7af7ce1c5e231c9599edc07673d538c2a2
+    version: 4d1f71994dbe209e722798effdb4215bcb7cc63c
   tf_namespace_bridge:
     type: git
     url: https://github.com/husarion/tf_namespace_bridge
